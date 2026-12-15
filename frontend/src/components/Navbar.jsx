@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { marked } from 'marked';
 
@@ -325,29 +325,73 @@ const Navbar = () => {
     <>
       {/* Top Header Navigation Bar (Global) */}
       <header className="fixed top-0 left-0 right-0 z-40 w-full px-4 sm:px-6 pb-3 pt-10 sm:pt-3.5 flex justify-between items-center gap-4 border-b border-white/10 bg-[#080b11]/95 backdrop-blur-xl animate-fade-in shrink-0">
-        <div className="flex items-center gap-3">
-          {user && (
-            <button 
-              onClick={() => setIsOpen(!isOpen)} 
-              className="w-10 h-10 rounded-xl bg-slate-900 border border-[rgba(255,255,255,0.06)] hover:bg-slate-800 text-slate-300 flex items-center justify-center transition active:scale-95 shadow-md mr-1"
-              title="Toggle Navigation Menu"
-            >
-              <i className={`fa-solid ${isOpen ? 'fa-xmark' : 'fa-bars'} text-lg`}></i>
-            </button>
-          )}
+        <div className="flex items-center gap-3 min-w-0">
+          <button 
+            onClick={() => setIsOpen(!isOpen)} 
+            className={`${user ? 'flex' : 'flex lg:hidden'} w-10 h-10 rounded-xl bg-slate-900 border border-[rgba(255,255,255,0.06)] hover:bg-slate-800 text-slate-300 items-center justify-center transition active:scale-95 shadow-md mr-1 shrink-0`}
+            title="Toggle Navigation Menu"
+            aria-label="Toggle Navigation Menu"
+          >
+            <i className={`fa-solid ${isOpen ? 'fa-xmark' : 'fa-bars'} text-lg`}></i>
+          </button>
 
-          <img src="/app-icon.png" alt="India Tour Logo" className="w-11 h-11 rounded-xl object-contain p-0.5 bg-[#fbf7f4] shadow-md border border-amber-500/20 shrink-0" />
-          <div>
-            <h1 className="text-xl font-extrabold tracking-tight text-white flex items-center gap-2">
-              India <span className="gradient-text-accent">Tour Planner</span>
-            </h1>
-            <p className="text-[10px] sm:text-xs text-slate-400 font-medium">Professional Travel Consultant & RAG Itinerary Architect</p>
-          </div>
+          <Link to="/" className="flex items-center gap-3 min-w-0">
+            <img src="/app-icon.png" alt="India Tour Logo" className="w-11 h-11 rounded-xl object-contain p-0.5 bg-[#fbf7f4] shadow-md border border-amber-500/20 shrink-0" />
+            <div className="min-w-0">
+              <h1 className="text-xl font-extrabold tracking-tight text-white flex items-center gap-2 truncate">
+                India <span className="gradient-text-accent">Tour Planner</span>
+              </h1>
+              <p className="text-[10px] sm:text-xs text-slate-400 font-medium truncate">Professional Travel Consultant &amp; RAG Itinerary Architect</p>
+            </div>
+          </Link>
         </div>
+
+        {/* Desktop Primary Navigation Links */}
+        <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-5 text-xs font-bold uppercase tracking-wider shrink-0">
+          <NavLink
+            to="/guides"
+            className={({ isActive }) => isActive ? 'text-sunsetCoral transition' : 'text-slate-300 hover:text-white transition'}
+          >
+            Travel Guides
+          </NavLink>
+          <NavLink
+            to="/about"
+            className={({ isActive }) => isActive ? 'text-sunsetCoral transition' : 'text-slate-300 hover:text-white transition'}
+          >
+            About Us
+          </NavLink>
+          <NavLink
+            to="/contact"
+            className={({ isActive }) => isActive ? 'text-sunsetCoral transition' : 'text-slate-300 hover:text-white transition'}
+          >
+            Contact
+          </NavLink>
+          <NavLink
+            to="/privacy-policy"
+            className={({ isActive }) => isActive ? 'text-sunsetCoral transition' : 'text-slate-300 hover:text-white transition'}
+          >
+            Privacy
+          </NavLink>
+          {user ? (
+            <NavLink
+              to="/dashboard"
+              className="px-4 py-2 rounded-xl bg-gradient-to-r from-sunsetCoral to-marigoldGold text-white hover:brightness-110 transition shadow-md shadow-sunsetCoral/15"
+            >
+              Planner
+            </NavLink>
+          ) : (
+            <NavLink
+              to="/login"
+              className="px-4 py-2 rounded-xl bg-gradient-to-r from-sunsetCoral to-marigoldGold text-white hover:brightness-110 transition shadow-md shadow-sunsetCoral/15"
+            >
+              Sign In
+            </NavLink>
+          )}
+        </nav>
       </header>
 
       {/* Navigation Menu Drawer */}
-      {user && isOpen && (
+      {isOpen && (
         <>
           {/* Backdrop Blur Overlay */}
           <div 
@@ -383,128 +427,287 @@ const Navbar = () => {
               </button>
             </div>
 
-            {/* Menu Items inside Drawer */}
-            <nav className="flex flex-col gap-1.5 text-xs font-bold uppercase tracking-wider flex-grow">
-              <NavLink 
-                to="/dashboard"
-                onClick={() => setIsOpen(false)}
-                className={({ isActive }) => 
-                  isActive 
-                    ? "text-[#ff6b6b] bg-[#ff6b6b]/10 border-l-2 border-[#ff6b6b] px-3 py-2.5 rounded-r-xl transition flex items-center gap-3" 
-                    : "text-slate-400 hover:text-white hover:bg-slate-900/40 px-3 py-2.5 rounded-r-xl transition flex items-center gap-3"
-                }
-              >
-                <i className="fa-solid fa-compass text-xs w-4"></i>
-                <span>PLAN TRIP</span>
-              </NavLink>
-
-              <NavLink 
-                to="/my-trips"
-                onClick={() => setIsOpen(false)}
-                className={({ isActive }) => 
-                  isActive 
-                    ? "text-[#ff6b6b] bg-[#ff6b6b]/10 border-l-2 border-[#ff6b6b] px-3 py-2.5 rounded-r-xl transition flex items-center gap-3" 
-                    : "text-slate-400 hover:text-white hover:bg-slate-900/40 px-3 py-2.5 rounded-r-xl transition flex items-center gap-3"
-                }
-              >
-                <i className="fa-solid fa-briefcase text-xs w-4"></i>
-                <span>MY ITINERARIES</span>
-              </NavLink>
-
-              <NavLink 
-                to="/profile"
-                onClick={() => setIsOpen(false)}
-                className={({ isActive }) => 
-                  isActive 
-                    ? "text-[#ff6b6b] bg-[#ff6b6b]/10 border-l-2 border-[#ff6b6b] px-3 py-2.5 rounded-r-xl transition flex items-center gap-3" 
-                    : "text-slate-400 hover:text-white hover:bg-slate-900/40 px-3 py-2.5 rounded-r-xl transition flex items-center gap-3"
-                }
-              >
-                <i className="fa-solid fa-user text-xs w-4"></i>
-                <span>USER PROFILE</span>
-              </NavLink>
-
-              {/* Collapsible preferences */}
-              <button 
-                onClick={() => setShowPreferences(!showPreferences)}
-                className={`px-3 py-2.5 rounded-xl transition flex items-center justify-between text-left w-full hover:text-white hover:bg-slate-900/40 ${showPreferences ? 'text-white bg-slate-900/20' : 'text-slate-400'}`}
-              >
-                <div className="flex items-center gap-3">
-                  <i className="fa-solid fa-sliders text-xs w-4"></i>
-                  <span>AI Custom Preferences</span>
-                </div>
-                <i className={`fa-solid fa-chevron-down text-slate-500 text-xs transition-transform duration-300 mr-1 ${showPreferences ? 'rotate-180' : ''}`}></i>
-              </button>
-
-              {showPreferences && (
-                <div className="flex flex-col gap-2 p-3 bg-slate-950/40 border border-[rgba(255,255,255,0.05)] rounded-xl mt-1 animate-fade-in text-left">
-                  <textarea 
-                    value={customQuery}
-                    onChange={(e) => handleQueryChange(e.target.value)}
-                    rows="3" 
-                    className="glass-input p-2.5 text-xs bg-slate-950/40 border border-[rgba(255,255,255,0.05)] rounded-xl text-slate-300 outline-none focus:border-sunsetCoral transition resize-none font-medium leading-relaxed w-full" 
-                    placeholder="e.g. Plan a scenic family trip, cover hidden beaches, suggest best street foods."
-                  ></textarea>
-                  <button 
-                    onClick={handleSidebarSearch}
-                    disabled={searching || !customQuery.trim()}
-                    className="w-full py-2 bg-gradient-to-r from-sunsetCoral to-marigoldGold text-white text-xs font-bold rounded-lg hover:brightness-110 active:scale-95 transition flex items-center justify-center gap-2 disabled:opacity-50 mt-1 shadow-md shadow-sunsetCoral/10"
+            {user ? (
+              <>
+                {/* Menu Items inside Drawer (Signed In) */}
+                <nav className="flex flex-col gap-1.5 text-xs font-bold uppercase tracking-wider flex-grow">
+                  <NavLink 
+                    to="/dashboard"
+                    onClick={() => setIsOpen(false)}
+                    className={({ isActive }) => 
+                      isActive 
+                        ? "text-[#ff6b6b] bg-[#ff6b6b]/10 border-l-2 border-[#ff6b6b] px-3 py-2.5 rounded-r-xl transition flex items-center gap-3" 
+                        : "text-slate-400 hover:text-white hover:bg-slate-900/40 px-3 py-2.5 rounded-r-xl transition flex items-center gap-3"
+                    }
                   >
-                    {searching ? 'Searching...' : 'Search'}
+                    <i className="fa-solid fa-compass text-xs w-4"></i>
+                    <span>PLAN TRIP</span>
+                  </NavLink>
+
+                  <NavLink 
+                    to="/my-trips"
+                    onClick={() => setIsOpen(false)}
+                    className={({ isActive }) => 
+                      isActive 
+                        ? "text-[#ff6b6b] bg-[#ff6b6b]/10 border-l-2 border-[#ff6b6b] px-3 py-2.5 rounded-r-xl transition flex items-center gap-3" 
+                        : "text-slate-400 hover:text-white hover:bg-slate-900/40 px-3 py-2.5 rounded-r-xl transition flex items-center gap-3"
+                    }
+                  >
+                    <i className="fa-solid fa-briefcase text-xs w-4"></i>
+                    <span>MY ITINERARIES</span>
+                  </NavLink>
+
+                  <NavLink 
+                    to="/profile"
+                    onClick={() => setIsOpen(false)}
+                    className={({ isActive }) => 
+                      isActive 
+                        ? "text-[#ff6b6b] bg-[#ff6b6b]/10 border-l-2 border-[#ff6b6b] px-3 py-2.5 rounded-r-xl transition flex items-center gap-3" 
+                        : "text-slate-400 hover:text-white hover:bg-slate-900/40 px-3 py-2.5 rounded-r-xl transition flex items-center gap-3"
+                    }
+                  >
+                    <i className="fa-solid fa-user text-xs w-4"></i>
+                    <span>USER PROFILE</span>
+                  </NavLink>
+
+                  {/* Collapsible preferences */}
+                  <button 
+                    onClick={() => setShowPreferences(!showPreferences)}
+                    className={`px-3 py-2.5 rounded-xl transition flex items-center justify-between text-left w-full hover:text-white hover:bg-slate-900/40 ${showPreferences ? 'text-white bg-slate-900/20' : 'text-slate-400'}`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <i className="fa-solid fa-sliders text-xs w-4"></i>
+                      <span>AI Custom Preferences</span>
+                    </div>
+                    <i className={`fa-solid fa-chevron-down text-slate-500 text-xs transition-transform duration-300 mr-1 ${showPreferences ? 'rotate-180' : ''}`}></i>
                   </button>
-                  {searchError && (
-                    <div className="text-[9px] text-red-400 font-bold p-2 bg-red-500/10 border border-red-500/20 rounded-lg mt-1">
-                      {searchError}
+
+                  {showPreferences && (
+                    <div className="flex flex-col gap-2 p-3 bg-slate-950/40 border border-[rgba(255,255,255,0.05)] rounded-xl mt-1 animate-fade-in text-left">
+                      <textarea 
+                        value={customQuery}
+                        onChange={(e) => handleQueryChange(e.target.value)}
+                        rows="3" 
+                        className="glass-input p-2.5 text-xs bg-slate-950/40 border border-[rgba(255,255,255,0.05)] rounded-xl text-slate-300 outline-none focus:border-sunsetCoral transition resize-none font-medium leading-relaxed w-full" 
+                        placeholder="e.g. Plan a scenic family trip, cover hidden beaches, suggest best street foods."
+                      ></textarea>
+                      <button 
+                        onClick={handleSidebarSearch}
+                        disabled={searching || !customQuery.trim()}
+                        className="w-full py-2 bg-gradient-to-r from-sunsetCoral to-marigoldGold text-white text-xs font-bold rounded-lg hover:brightness-110 active:scale-95 transition flex items-center justify-center gap-2 disabled:opacity-50 mt-1 shadow-md shadow-sunsetCoral/10"
+                      >
+                        {searching ? 'Searching...' : 'Search'}
+                      </button>
+                      {searchError && (
+                        <div className="text-[9px] text-red-400 font-bold p-2 bg-red-500/10 border border-red-500/20 rounded-lg mt-1">
+                          {searchError}
+                        </div>
+                      )}
                     </div>
                   )}
+
+                  <div className="border-t border-[rgba(255,255,255,0.06)] my-2 pt-2 flex flex-col gap-1">
+                    <span className="px-3 text-[10px] text-slate-500 font-extrabold uppercase tracking-wider">Guides &amp; Info</span>
+                    <NavLink
+                      to="/guides"
+                      onClick={() => setIsOpen(false)}
+                      className={({ isActive }) =>
+                        isActive
+                          ? "text-[#ff6b6b] bg-[#ff6b6b]/10 border-l-2 border-[#ff6b6b] px-3 py-2 rounded-r-xl transition flex items-center gap-3"
+                          : "text-slate-400 hover:text-white hover:bg-slate-900/40 px-3 py-2 rounded-r-xl transition flex items-center gap-3"
+                      }
+                    >
+                      <i className="fa-solid fa-book-open text-xs w-4"></i>
+                      <span>TRAVEL GUIDES</span>
+                    </NavLink>
+                    <NavLink
+                      to="/about"
+                      onClick={() => setIsOpen(false)}
+                      className={({ isActive }) =>
+                        isActive
+                          ? "text-[#ff6b6b] bg-[#ff6b6b]/10 border-l-2 border-[#ff6b6b] px-3 py-2 rounded-r-xl transition flex items-center gap-3"
+                          : "text-slate-400 hover:text-white hover:bg-slate-900/40 px-3 py-2 rounded-r-xl transition flex items-center gap-3"
+                      }
+                    >
+                      <i className="fa-solid fa-circle-info text-xs w-4"></i>
+                      <span>ABOUT US</span>
+                    </NavLink>
+                    <NavLink
+                      to="/contact"
+                      onClick={() => setIsOpen(false)}
+                      className={({ isActive }) =>
+                        isActive
+                          ? "text-[#ff6b6b] bg-[#ff6b6b]/10 border-l-2 border-[#ff6b6b] px-3 py-2 rounded-r-xl transition flex items-center gap-3"
+                          : "text-slate-400 hover:text-white hover:bg-slate-900/40 px-3 py-2 rounded-r-xl transition flex items-center gap-3"
+                      }
+                    >
+                      <i className="fa-solid fa-envelope text-xs w-4"></i>
+                      <span>CONTACT US</span>
+                    </NavLink>
+                    <NavLink
+                      to="/privacy-policy"
+                      onClick={() => setIsOpen(false)}
+                      className={({ isActive }) =>
+                        isActive
+                          ? "text-[#ff6b6b] bg-[#ff6b6b]/10 border-l-2 border-[#ff6b6b] px-3 py-2 rounded-r-xl transition flex items-center gap-3"
+                          : "text-slate-400 hover:text-white hover:bg-slate-900/40 px-3 py-2 rounded-r-xl transition flex items-center gap-3"
+                      }
+                    >
+                      <i className="fa-solid fa-shield-halved text-xs w-4"></i>
+                      <span>PRIVACY POLICY</span>
+                    </NavLink>
+                  </div>
+                </nav>
+
+                {/* Bottom Actions inside Drawer */}
+                <div className="flex flex-col gap-1.5 border-t border-[rgba(255,255,255,0.06)] pt-3.5 mt-auto">
+                  <button 
+                    onClick={() => {
+                      setShowChatModal(true);
+                      setIsOpen(false);
+                    }}
+                    className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-indigo-500/15 text-slate-300 hover:text-indigo-400 rounded-xl text-xs font-bold uppercase tracking-wider transition active:scale-95 border border-[rgba(255,255,255,0.03)]"
+                  >
+                    <i className="fa-solid fa-comments text-indigo-400 text-xs w-4 text-center"></i>
+                    <span>CHAT WITH US</span>
+                  </button>
+
+                  <button 
+                    onClick={() => {
+                      toggleTheme();
+                      setIsOpen(false);
+                    }}
+                    className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-bold uppercase tracking-wider transition active:scale-95 border border-[rgba(255,255,255,0.03)]"
+                  >
+                    {theme === 'dark' ? (
+                      <>
+                        <i className="fa-solid fa-lightbulb text-amber-400 text-xs w-4 text-center"></i>
+                        <span>NORMAL MODE</span>
+                      </>
+                    ) : (
+                      <>
+                        <i className="fa-solid fa-moon text-indigo-400 text-xs w-4 text-center"></i>
+                        <span>DARK MODE</span>
+                      </>
+                    )}
+                  </button>
+
+                  <button 
+                    onClick={() => {
+                      handleLogoutClick();
+                      setIsOpen(false);
+                    }}
+                    className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-red-500/15 text-slate-400 hover:text-red-400 rounded-xl text-xs font-bold uppercase tracking-wider transition active:scale-95 border border-[rgba(255,255,255,0.03)]"
+                  >
+                    <i className="fa-solid fa-right-from-bracket text-red-400 text-xs w-4 text-center"></i>
+                    <span>SIGN OUT</span>
+                  </button>
                 </div>
-              )}
-            </nav>
+              </>
+            ) : (
+              <>
+                {/* Menu Items inside Drawer (Public / Guest) */}
+                <nav className="flex flex-col gap-1.5 text-xs font-bold uppercase tracking-wider flex-grow">
+                  <NavLink
+                    to="/"
+                    end
+                    onClick={() => setIsOpen(false)}
+                    className={({ isActive }) =>
+                      isActive
+                        ? "text-[#ff6b6b] bg-[#ff6b6b]/10 border-l-2 border-[#ff6b6b] px-3 py-2.5 rounded-r-xl transition flex items-center gap-3"
+                        : "text-slate-400 hover:text-white hover:bg-slate-900/40 px-3 py-2.5 rounded-r-xl transition flex items-center gap-3"
+                    }
+                  >
+                    <i className="fa-solid fa-house text-xs w-4"></i>
+                    <span>HOME</span>
+                  </NavLink>
+                  <NavLink
+                    to="/guides"
+                    onClick={() => setIsOpen(false)}
+                    className={({ isActive }) =>
+                      isActive
+                        ? "text-[#ff6b6b] bg-[#ff6b6b]/10 border-l-2 border-[#ff6b6b] px-3 py-2.5 rounded-r-xl transition flex items-center gap-3"
+                        : "text-slate-400 hover:text-white hover:bg-slate-900/40 px-3 py-2.5 rounded-r-xl transition flex items-center gap-3"
+                    }
+                  >
+                    <i className="fa-solid fa-book-open text-xs w-4"></i>
+                    <span>TRAVEL GUIDES</span>
+                  </NavLink>
+                  <NavLink
+                    to="/about"
+                    onClick={() => setIsOpen(false)}
+                    className={({ isActive }) =>
+                      isActive
+                        ? "text-[#ff6b6b] bg-[#ff6b6b]/10 border-l-2 border-[#ff6b6b] px-3 py-2.5 rounded-r-xl transition flex items-center gap-3"
+                        : "text-slate-400 hover:text-white hover:bg-slate-900/40 px-3 py-2.5 rounded-r-xl transition flex items-center gap-3"
+                    }
+                  >
+                    <i className="fa-solid fa-circle-info text-xs w-4"></i>
+                    <span>ABOUT US</span>
+                  </NavLink>
+                  <NavLink
+                    to="/contact"
+                    onClick={() => setIsOpen(false)}
+                    className={({ isActive }) =>
+                      isActive
+                        ? "text-[#ff6b6b] bg-[#ff6b6b]/10 border-l-2 border-[#ff6b6b] px-3 py-2.5 rounded-r-xl transition flex items-center gap-3"
+                        : "text-slate-400 hover:text-white hover:bg-slate-900/40 px-3 py-2.5 rounded-r-xl transition flex items-center gap-3"
+                    }
+                  >
+                    <i className="fa-solid fa-envelope text-xs w-4"></i>
+                    <span>CONTACT US</span>
+                  </NavLink>
+                  <NavLink
+                    to="/privacy-policy"
+                    onClick={() => setIsOpen(false)}
+                    className={({ isActive }) =>
+                      isActive
+                        ? "text-[#ff6b6b] bg-[#ff6b6b]/10 border-l-2 border-[#ff6b6b] px-3 py-2.5 rounded-r-xl transition flex items-center gap-3"
+                        : "text-slate-400 hover:text-white hover:bg-slate-900/40 px-3 py-2.5 rounded-r-xl transition flex items-center gap-3"
+                    }
+                  >
+                    <i className="fa-solid fa-shield-halved text-xs w-4"></i>
+                    <span>PRIVACY POLICY</span>
+                  </NavLink>
+                </nav>
 
-            {/* Bottom Actions inside Drawer */}
-            <div className="flex flex-col gap-1.5 border-t border-[rgba(255,255,255,0.06)] pt-3.5 mt-auto">
-              <button 
-                onClick={() => {
-                  setShowChatModal(true);
-                  setIsOpen(false);
-                }}
-                className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-indigo-500/15 text-slate-300 hover:text-indigo-400 rounded-xl text-xs font-bold uppercase tracking-wider transition active:scale-95 border border-[rgba(255,255,255,0.03)]"
-              >
-                <i className="fa-solid fa-comments text-indigo-400 text-xs w-4 text-center"></i>
-                <span>CHAT WITH US</span>
-              </button>
-
-              <button 
-                onClick={() => {
-                  toggleTheme();
-                  setIsOpen(false);
-                }}
-                className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-bold uppercase tracking-wider transition active:scale-95 border border-[rgba(255,255,255,0.03)]"
-              >
-                {theme === 'dark' ? (
-                  <>
-                    <i className="fa-solid fa-lightbulb text-amber-400 text-xs w-4 text-center"></i>
-                    <span>NORMAL MODE</span>
-                  </>
-                ) : (
-                  <>
-                    <i className="fa-solid fa-moon text-indigo-400 text-xs w-4 text-center"></i>
-                    <span>DARK MODE</span>
-                  </>
-                )}
-              </button>
-
-              <button 
-                onClick={() => {
-                  handleLogoutClick();
-                  setIsOpen(false);
-                }}
-                className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-red-500/15 text-slate-400 hover:text-red-400 rounded-xl text-xs font-bold uppercase tracking-wider transition active:scale-95 border border-[rgba(255,255,255,0.03)]"
-              >
-                <i className="fa-solid fa-right-from-bracket text-red-400 text-xs w-4 text-center"></i>
-                <span>SIGN OUT</span>
-              </button>
-            </div>
+                <div className="flex flex-col gap-2 border-t border-[rgba(255,255,255,0.06)] pt-4 mt-auto">
+                  <Link
+                    to="/login"
+                    onClick={() => setIsOpen(false)}
+                    className="w-full py-2.5 text-center bg-gradient-to-r from-sunsetCoral to-marigoldGold text-white rounded-xl text-xs font-extrabold uppercase tracking-wider hover:brightness-110 transition"
+                  >
+                    Sign In
+                  </Link>
+                  <Link
+                    to="/signup"
+                    onClick={() => setIsOpen(false)}
+                    className="w-full py-2.5 text-center bg-slate-900 border border-[rgba(255,255,255,0.08)] text-slate-300 hover:text-white rounded-xl text-xs font-bold uppercase tracking-wider transition"
+                  >
+                    Create Account
+                  </Link>
+                  <button
+                    onClick={() => {
+                      toggleTheme();
+                      setIsOpen(false);
+                    }}
+                    className="w-full flex items-center justify-center gap-2 px-3 py-2 hover:bg-slate-800 text-slate-300 hover:text-white rounded-xl text-xs font-bold uppercase tracking-wider transition border border-[rgba(255,255,255,0.03)]"
+                  >
+                    {theme === 'dark' ? (
+                      <>
+                        <i className="fa-solid fa-lightbulb text-amber-400 text-xs"></i>
+                        <span>NORMAL MODE</span>
+                      </>
+                    ) : (
+                      <>
+                        <i className="fa-solid fa-moon text-indigo-400 text-xs"></i>
+                        <span>DARK MODE</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </>
+            )}
           </aside>
         </>
       )}

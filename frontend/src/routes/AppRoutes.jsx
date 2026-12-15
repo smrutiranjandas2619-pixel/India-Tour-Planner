@@ -7,6 +7,10 @@ import Register from '../pages/Register';
 import Dashboard from '../pages/Dashboard';
 import Profile from '../pages/Profile';
 import MyTrips from '../pages/MyTrips';
+import TravelGuides from '../pages/TravelGuides';
+import AboutUs from '../pages/AboutUs';
+import ContactUs from '../pages/ContactUs';
+import PrivacyPolicy from '../pages/PrivacyPolicy';
 
 // Guard component for protected routes
 const ProtectedRoute = ({ children }) => {
@@ -41,10 +45,37 @@ const GuestRoute = ({ children }) => {
   return children;
 };
 
+// Public landing page for visitors; redirects signed-in users to their trip dashboard
+const HomeRoute = () => {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen text-slate-400 font-bold uppercase tracking-wider text-xs">
+        <i className="fa-solid fa-plane-departure text-sunsetCoral text-2xl animate-bounce mr-2"></i>
+        Initializing Planner...
+      </div>
+    );
+  }
+
+  if (user) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
+  return <TravelGuides isHome />;
+};
+
 const AppRoutes = () => {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/dashboard" replace />} />
+      <Route path="/" element={<HomeRoute />} />
+
+      {/* Public Editorial & Information Pages */}
+      <Route path="/guides" element={<TravelGuides />} />
+      <Route path="/guides/:slug" element={<TravelGuides />} />
+      <Route path="/about" element={<AboutUs />} />
+      <Route path="/contact" element={<ContactUs />} />
+      <Route path="/privacy-policy" element={<PrivacyPolicy />} />
       
       <Route path="/login" element={
         <GuestRoute>
@@ -76,7 +107,7 @@ const AppRoutes = () => {
         </ProtectedRoute>
       } />
       
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 };

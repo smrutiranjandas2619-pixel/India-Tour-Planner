@@ -3,6 +3,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import AppRoutes from './routes/AppRoutes';
 import Navbar from './components/Navbar';
+import Footer from './components/Footer';
 import SplashScreen from './components/SplashScreen';
 
 const App = () => {
@@ -17,6 +18,7 @@ const App = () => {
           <main className="flex-grow pt-[112px] sm:pt-[76px]">
             <AppRoutes />
           </main>
+          <Footer />
         </div>
       </AuthProvider>
     </BrowserRouter>
