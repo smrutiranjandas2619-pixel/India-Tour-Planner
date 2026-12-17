@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import CardAuroraBackdrop from './CardAuroraBackdrop';
 
 const INDIAN_CITIES_STATES = Array.from(new Set([
   // States & UTs
@@ -173,13 +174,14 @@ const TripPlannerForm = ({ onSubmitPlan, loading }) => {
   };
 
   return (
-    <div className="glass-panel p-5 flex flex-col gap-4">
-      <div className="flex items-center gap-2 border-b border-[rgba(255,255,255,0.05)] pb-3">
+    <div className="glass-panel relative p-5 flex flex-col gap-4">
+      <CardAuroraBackdrop />
+      <div className="relative z-10 flex items-center gap-2 border-b border-[rgba(255,255,255,0.05)] pb-3">
         <i className="fa-solid fa-sliders text-sunsetCoral"></i>
         <h2 className="text-base font-bold text-white uppercase tracking-wider">Configure Trip Profile</h2>
       </div>
       
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit} className="relative z-10 flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-3">
           {/* Starting Point */}
           <div className="flex flex-col gap-1 relative">

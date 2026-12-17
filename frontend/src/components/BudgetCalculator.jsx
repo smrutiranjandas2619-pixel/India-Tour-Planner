@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import Chart from 'chart.js/auto';
+import CardAuroraBackdrop from './CardAuroraBackdrop';
 
 const BudgetCalculator = ({ tripData, onOpenDetails }) => {
   const chartRef = useRef(null);
@@ -76,8 +77,9 @@ const BudgetCalculator = ({ tripData, onOpenDetails }) => {
   const { costs } = tripData;
 
   return (
-    <div className="glass-panel p-5 flex flex-col gap-4 animate-fade-in">
-      <div className="flex items-center justify-between border-b border-[rgba(255,255,255,0.05)] pb-3">
+    <div className="glass-panel relative p-5 flex flex-col gap-4 animate-fade-in">
+      <CardAuroraBackdrop />
+      <div className="relative z-10 flex items-center justify-between border-b border-[rgba(255,255,255,0.05)] pb-3">
         <div className="flex items-center gap-2">
           <i className="fa-solid fa-calculator text-marigoldGold"></i>
           <h2 className="text-base font-bold text-white uppercase tracking-wider">Smart Expense Estimator</h2>
@@ -86,7 +88,7 @@ const BudgetCalculator = ({ tripData, onOpenDetails }) => {
       </div>
       
       {/* Big Number Summary */}
-      <div className="grid grid-cols-2 gap-4 p-3 bg-slate-900/40 border border-[rgba(255,255,255,0.03)] rounded-xl text-center">
+      <div className="relative z-10 grid grid-cols-2 gap-4 p-3 bg-slate-900/40 border border-[rgba(255,255,255,0.03)] rounded-xl text-center">
         <div>
           <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Estimated Total</p>
           <p className="text-xl md:text-2xl font-extrabold text-white">₹{costs.total_estimated.toLocaleString('en-IN')}</p>
@@ -98,12 +100,12 @@ const BudgetCalculator = ({ tripData, onOpenDetails }) => {
       </div>
 
       {/* Chart container */}
-      <div className="w-full flex justify-center py-2 h-[180px] relative">
+      <div className="relative z-10 w-full flex justify-center py-2 h-[180px]">
         <canvas ref={chartRef} className="max-h-full"></canvas>
       </div>
 
       {/* Cost Breakdown Ledger */}
-      <div className="flex flex-col gap-2 max-h-[220px] overflow-y-auto pr-1">
+      <div className="relative z-10 flex flex-col gap-2 max-h-[220px] overflow-y-auto pr-1">
         {/* Room/Hotel */}
         <div 
           onClick={() => onOpenDetails && onOpenDetails('hotel')}
