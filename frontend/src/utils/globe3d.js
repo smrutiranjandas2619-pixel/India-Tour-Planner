@@ -1,7 +1,7 @@
 /**
  * Real-time 3D Globe & India Travel Route Projection Engine
  * Renders a depth-sorted holographic 3D sphere, tilted orbital rings,
- * Indian destination nodes, animated great-circle flight arcs, and 3D stardust.
+ * Indian destination nodes with labels, animated great-circle flight arcs, and 3D stardust.
  */
 
 const DEG_TO_RAD = Math.PI / 180;
@@ -29,12 +29,16 @@ const ROUTE_PAIRS = [
 ];
 
 const ORBIT_RINGS = [
-  { tiltX: 0.42, tiltZ: -0.35, speed: 0.45, radiusMul: 1.24, color: 'rgba(255, 107, 107, 0.38)', nodeColor: '#ff6b6b' },
-  { tiltX: -0.58, tiltZ: 0.48, speed: -0.32, radiusMul: 1.38, color: 'rgba(254, 202, 87, 0.30)', nodeColor: '#feca57' },
-  { tiltX: 0.85, tiltZ: 0.22, speed: 0.26, radiusMul: 1.52, color: 'rgba(29, 209, 161, 0.26)', nodeColor: '#1dd1a1' }
+  { tiltX: 0.42, tiltZ: -0.35, speed: 0.65, radiusMul: 1.24, color: 'rgba(255, 107, 107, 0.42)', nodeColor: '#ff6b6b' },
+  { tiltX: -0.58, tiltZ: 0.48, speed: -0.48, radiusMul: 1.38, color: 'rgba(254, 202, 87, 0.34)', nodeColor: '#feca57' },
+  { tiltX: 0.85, tiltZ: 0.22, speed: 0.36, radiusMul: 1.52, color: 'rgba(29, 209, 161, 0.30)', nodeColor: '#1dd1a1' }
 ];
 
-/** Converts geographic lat/lon (centered around India 77.5E, 21N) into 3D unit sphere coordinates. */
+function fract(value) {
+  return value - Math.floor(value);
+}
+
+/** Converts geographic lat/lon (centered around India 77.5E, 21N) into 3D sphere coordinates. */
 function latLonToVec3(lat, lon, radius) {
   const phi = (lat - 18) * DEG_TO_RAD;
   const theta = (lon - 77.5) * DEG_TO_RAD;
@@ -68,10 +72,10 @@ function project3D(x, y, z, rx, ry, fov, cx, cy) {
   };
 }
 
-/** Builds a Fibonacci-distributed 3D sphere lattice for smooth volumetric coverage. */
+/** Builds a Fibonacci-distributed 3D sphere lattice and symmetric 3D stardust. */
 export function createGlobeSceneData() {
   const spherePoints = [];
-  const count = 240;
+  const count = 260;
   const goldenAngle = Math.PI * (3 - Math.sqrt(5));
 
   for (let i = 0; i < count; i++) {
@@ -86,12 +90,12 @@ export function createGlobeSceneData() {
     });
   }
 
-  const stardust = Array.from({ length: 68 }, (_, i) => ({
-    x: (Math.sin(i * 12.9898) * 43758.5453 % 1) * 2 - 1,
-    y: (Math.sin(i * 78.233) * 19341.123 % 1) * 2 - 1,
-    z: (Math.sin(i * 45.164) * 28491.771 % 1) * 2 - 1,
-    size: 0.8 + (i % 4) * 0.55,
-    speed: 0.15 + (i % 5) * 0.06,
+  const stardust = Array.from({ length: 72 }, (_, i) => ({
+    x: fract(Math.sin(i * 12.9898) * 43758.5453) * 2 - 1,
+    y: fract(Math.sin(i * 78.233) * 19341.123) * 2 - 1,
+    z: fract(Math.sin(i * 45.164) * 28491.771) * 2 - 1,
+    size: 0.9 + (i % 4) * 0.5,
+    speed: 0.2 + (i % 5) * 0.08,
     color: i % 3 === 0 ? '#feca57' : i % 2 === 0 ? '#ff6b6b' : '#818cf8'
   }));
 
@@ -99,25 +103,26 @@ export function createGlobeSceneData() {
 }
 
 /** Renders one frame of the 3D globe, flight arcs, orbital rings, and stardust. */
-export function renderGlobeFrame(ctx, width, height, elapsedSec, pointer, sceneData) {
+export function renderGlobeFrame(ctx, width, height, rawElapsedSec, pointer, sceneData) {
+  const elapsedSec = Math.max(0, rawElapsedSec);
   const cx = width * 0.5;
-  const cy = height * 0.48;
+  const cy = height * 0.43;
   const minDim = Math.min(width, height);
   const introEase = 1 - Math.pow(1 - Math.min(1, elapsedSec / 1.15), 3);
-  const radius = minDim * (0.23 + 0.05 * introEase);
+  const radius = minDim * (0.24 + 0.06 * introEase);
   const fov = minDim * 1.35;
 
-  // Smooth camera rotation + interactive pointer tilt
-  const ry = Math.sin(elapsedSec * 0.55) * 0.48 + elapsedSec * 0.12 + pointer.x * 0.35;
-  const rx = 0.16 + Math.cos(elapsedSec * 0.4) * 0.08 + pointer.y * 0.25;
+  // Smooth continuous 3D camera sweep + interactive pointer parallax
+  const ry = Math.sin(elapsedSec * 0.65) * 0.52 + elapsedSec * 0.22 + pointer.x * 0.35;
+  const rx = 0.16 + Math.cos(elapsedSec * 0.45) * 0.09 + pointer.y * 0.25;
 
   ctx.clearRect(0, 0, width, height);
 
   // Volumetric atmospheric glow behind the 3D globe
-  const glow = ctx.createRadialGradient(cx, cy, radius * 0.15, cx, cy, radius * 1.9);
-  glow.addColorStop(0, 'rgba(29, 209, 161, 0.16)');
-  glow.addColorStop(0.45, 'rgba(129, 140, 248, 0.11)');
-  glow.addColorStop(0.75, 'rgba(255, 107, 107, 0.06)');
+  const glow = ctx.createRadialGradient(cx, cy, radius * 0.15, cx, cy, radius * 2.0);
+  glow.addColorStop(0, 'rgba(29, 209, 161, 0.18)');
+  glow.addColorStop(0.45, 'rgba(129, 140, 248, 0.12)');
+  glow.addColorStop(0.75, 'rgba(255, 107, 107, 0.07)');
   glow.addColorStop(1, 'rgba(5, 8, 17, 0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, width, height);
@@ -125,16 +130,16 @@ export function renderGlobeFrame(ctx, width, height, elapsedSec, pointer, sceneD
   // 1. 3D Stardust volume
   for (const star of sceneData.stardust) {
     const p = project3D(
-      star.x * radius * 2.1,
+      star.x * radius * 2.2,
       star.y * radius * 1.8,
-      star.z * radius * 2.1,
+      star.z * radius * 2.2,
       rx * 0.6,
-      ry * 0.4 + elapsedSec * star.speed * 0.15,
+      ry * 0.45 + elapsedSec * star.speed * 0.2,
       fov,
       cx,
       cy
     );
-    const alpha = Math.max(0.08, Math.min(0.65, (p.scale - 0.55) * 0.9));
+    const alpha = Math.max(0.08, Math.min(0.7, (p.scale - 0.5) * 0.9));
     ctx.globalAlpha = alpha;
     ctx.fillStyle = star.color;
     ctx.beginPath();
@@ -155,7 +160,23 @@ export function renderGlobeFrame(ctx, width, height, elapsedSec, pointer, sceneD
       if (step === 0) ctx.moveTo(p.px, p.py);
       else ctx.lineTo(p.px, p.py);
     }
-    ctx.strokeStyle = lat === 0 ? 'rgba(29, 209, 161, 0.22)' : 'rgba(148, 163, 184, 0.08)';
+    ctx.strokeStyle = lat === 0 ? 'rgba(29, 209, 161, 0.24)' : 'rgba(148, 163, 184, 0.1)';
+    ctx.stroke();
+  }
+
+  for (let lon = 0; lon < 180; lon += 45) {
+    const rad = lon * DEG_TO_RAD;
+    ctx.beginPath();
+    for (let step = 0; step <= 48; step++) {
+      const a = (step / 48) * Math.PI * 2;
+      const x = radius * Math.cos(a) * Math.sin(rad);
+      const y = radius * Math.sin(a);
+      const z = radius * Math.cos(a) * Math.cos(rad);
+      const p = project3D(x, y, z, rx, ry, fov, cx, cy);
+      if (step === 0) ctx.moveTo(p.px, p.py);
+      else ctx.lineTo(p.px, p.py);
+    }
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
     ctx.stroke();
   }
 
@@ -168,10 +189,10 @@ export function renderGlobeFrame(ctx, width, height, elapsedSec, pointer, sceneD
 
   for (const dot of projectedDots) {
     const frontFactor = Math.max(0.08, Math.min(1, (radius - dot.z) / (2 * radius)));
-    ctx.globalAlpha = 0.12 + frontFactor * 0.65;
+    ctx.globalAlpha = 0.14 + frontFactor * 0.72;
     ctx.fillStyle = frontFactor > 0.62 ? dot.accent : '#64748b';
     ctx.beginPath();
-    ctx.arc(dot.px, dot.py, Math.max(0.8, (1.1 + frontFactor * 1.35) * dot.scale), 0, Math.PI * 2);
+    ctx.arc(dot.px, dot.py, Math.max(0.8, (1.1 + frontFactor * 1.4) * dot.scale), 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.globalAlpha = 1;
@@ -187,12 +208,11 @@ export function renderGlobeFrame(ctx, width, height, elapsedSec, pointer, sceneD
     const transformRingPoint = (angle) => {
       const lx = Math.cos(angle) * ringR;
       const lz = Math.sin(angle) * ringR;
-      // Tilt around X then Z
       const y1 = -lz * sinTX;
       const z1 = lz * cosTX;
       const x2 = lx * cosTZ - y1 * sinTZ;
       const y2 = lx * sinTZ + y1 * cosTZ;
-      return project3D(x2, y2, z1, rx * 0.5, ry * 0.25, fov, cx, cy);
+      return project3D(x2, y2, z1, rx * 0.5, ry * 0.3, fov, cx, cy);
     };
 
     ctx.beginPath();
@@ -202,17 +222,15 @@ export function renderGlobeFrame(ctx, width, height, elapsedSec, pointer, sceneD
       else ctx.lineTo(p.px, p.py);
     }
     ctx.strokeStyle = ring.color;
-    ctx.lineWidth = 1.25;
+    ctx.lineWidth = 1.35;
     ctx.stroke();
 
-    // Orbiting satellite beacon
-    const satAngle = elapsedSec * ring.speed;
-    const sat = transformRingPoint(satAngle);
+    const sat = transformRingPoint(elapsedSec * ring.speed);
     ctx.fillStyle = ring.nodeColor;
     ctx.shadowColor = ring.nodeColor;
-    ctx.shadowBlur = 12;
+    ctx.shadowBlur = 14;
     ctx.beginPath();
-    ctx.arc(sat.px, sat.py, 3.2 * sat.scale, 0, Math.PI * 2);
+    ctx.arc(sat.px, sat.py, 3.6 * sat.scale, 0, Math.PI * 2);
     ctx.fill();
     ctx.shadowBlur = 0;
   }
@@ -223,7 +241,7 @@ export function renderGlobeFrame(ctx, width, height, elapsedSec, pointer, sceneD
   ROUTE_PAIRS.forEach(([fromIdx, toIdx], idx) => {
     const start = hubVectors[fromIdx];
     const end = hubVectors[toIdx];
-    const segments = 26;
+    const segments = 28;
     const arcPoints = [];
 
     for (let s = 0; s <= segments; s++) {
@@ -232,12 +250,11 @@ export function renderGlobeFrame(ctx, width, height, elapsedSec, pointer, sceneD
       const iy = start.y + (end.y - start.y) * t;
       const iz = start.z + (end.z - start.z) * t;
       const len = Math.hypot(ix, iy, iz) || 1;
-      const lift = 1 + Math.sin(t * Math.PI) * 0.24;
+      const lift = 1 + Math.sin(t * Math.PI) * 0.28;
       const elevatedR = (radius * 1.01 * lift) / len;
       arcPoints.push(project3D(ix * elevatedR, iy * elevatedR, iz * elevatedR, rx, ry, fov, cx, cy));
     }
 
-    // Arc path
     ctx.beginPath();
     arcPoints.forEach((pt, i) => {
       if (i === 0) ctx.moveTo(pt.px, pt.py);
@@ -249,17 +266,17 @@ export function renderGlobeFrame(ctx, width, height, elapsedSec, pointer, sceneD
       arcPoints[arcPoints.length - 1].px,
       arcPoints[arcPoints.length - 1].py
     );
-    arcGrad.addColorStop(0, 'rgba(255, 107, 107, 0.72)');
-    arcGrad.addColorStop(0.5, 'rgba(254, 202, 87, 0.92)');
-    arcGrad.addColorStop(1, 'rgba(29, 209, 161, 0.75)');
+    arcGrad.addColorStop(0, 'rgba(255, 107, 107, 0.78)');
+    arcGrad.addColorStop(0.5, 'rgba(254, 202, 87, 0.95)');
+    arcGrad.addColorStop(1, 'rgba(29, 209, 161, 0.82)');
     ctx.strokeStyle = arcGrad;
-    ctx.lineWidth = 1.8;
+    ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Animated flight comet moving along each 3D route
-    const progress = (elapsedSec * 0.42 + idx * 0.14) % 1;
+    // Safe non-negative modulo for animated comet travel along each 3D route
+    const progress = (((elapsedSec * 0.55 + idx * 0.13) % 1) + 1) % 1;
     const exactIndex = progress * segments;
-    const i0 = Math.floor(exactIndex);
+    const i0 = Math.max(0, Math.min(segments - 1, Math.floor(exactIndex)));
     const i1 = Math.min(segments, i0 + 1);
     const frac = exactIndex - i0;
     const cometX = arcPoints[i0].px + (arcPoints[i1].px - arcPoints[i0].px) * frac;
@@ -267,34 +284,40 @@ export function renderGlobeFrame(ctx, width, height, elapsedSec, pointer, sceneD
 
     ctx.fillStyle = '#ffffff';
     ctx.shadowColor = '#feca57';
-    ctx.shadowBlur = 14;
+    ctx.shadowBlur = 16;
     ctx.beginPath();
-    ctx.arc(cometX, cometY, 2.8, 0, Math.PI * 2);
+    ctx.arc(cometX, cometY, 3.1, 0, Math.PI * 2);
     ctx.fill();
     ctx.shadowBlur = 0;
   });
 
-  // 6. Pulsing 3D City Beacons
+  // 6. Pulsing 3D City Beacons & Labels
+  ctx.font = '600 10px Outfit, Inter, sans-serif';
   hubVectors.forEach((vec, idx) => {
     const hub = INDIA_HUBS[idx];
     const p = project3D(vec.x, vec.y, vec.z, rx, ry, fov, cx, cy);
-    if (p.z > radius * 0.25) return; // Hide beacons when rotated far behind globe
+    if (p.z > radius * 0.3) return;
 
-    const pulse = (elapsedSec * 1.4 + idx * 0.35) % 1;
+    const pulse = (((elapsedSec * 1.6 + idx * 0.35) % 1) + 1) % 1;
     ctx.strokeStyle = hub.color;
-    ctx.globalAlpha = (1 - pulse) * 0.65;
-    ctx.lineWidth = 1.4;
+    ctx.globalAlpha = (1 - pulse) * 0.7;
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.arc(p.px, p.py, (3 + pulse * 10) * p.scale, 0, Math.PI * 2);
+    ctx.arc(p.px, p.py, (3 + pulse * 12) * p.scale, 0, Math.PI * 2);
     ctx.stroke();
 
     ctx.globalAlpha = 1;
     ctx.fillStyle = hub.color;
     ctx.shadowColor = hub.color;
-    ctx.shadowBlur = 10;
+    ctx.shadowBlur = 12;
     ctx.beginPath();
-    ctx.arc(p.px, p.py, 3.3 * p.scale, 0, Math.PI * 2);
+    ctx.arc(p.px, p.py, 3.6 * p.scale, 0, Math.PI * 2);
     ctx.fill();
     ctx.shadowBlur = 0;
+
+    if (p.z < -radius * 0.1) {
+      ctx.fillStyle = 'rgba(248, 250, 252, 0.85)';
+      ctx.fillText(hub.name, p.px + 6, p.py + 3);
+    }
   });
 }

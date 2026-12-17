@@ -13,6 +13,41 @@ const ROUTE_STOP_LABELS = [
 
 const DURATION_MS = 4800;
 
+/** Custom 3D Compass & Horizon Vector Emblem (replaces old square icon) */
+const CustomCompassLogo = () => (
+  <svg
+    viewBox="0 0 80 80"
+    className="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-[0_0_18px_rgba(254,202,87,0.45)]"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <defs>
+      <linearGradient id="itpLogoGrad" x1="10" y1="10" x2="70" y2="70" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#ff6b6b" />
+        <stop offset="50%" stopColor="#feca57" />
+        <stop offset="100%" stopColor="#1dd1a1" />
+      </linearGradient>
+    </defs>
+    {/* Outer Compass Ring */}
+    <circle cx="40" cy="40" r="34" stroke="url(#itpLogoGrad)" strokeWidth="2.5" strokeDasharray="6 4" />
+    <circle cx="40" cy="40" r="26" stroke="rgba(255,255,255,0.22)" strokeWidth="1.2" />
+    {/* Stylized Mountain / Arch Horizon */}
+    <path
+      d="M21 51L33 34L41 44L49 32L59 51H21Z"
+      fill="url(#itpLogoGrad)"
+      fillOpacity="0.22"
+      stroke="url(#itpLogoGrad)"
+      strokeWidth="2"
+      strokeLinejoin="round"
+    />
+    {/* 3D Compass Needle / Route Arrow */}
+    <path d="M40 12L46 37L40 33L34 37L40 12Z" fill="#ff6b6b" />
+    <path d="M40 68L34 43L40 47L46 43L40 68Z" fill="#1dd1a1" fillOpacity="0.85" />
+    <circle cx="40" cy="40" r="3.5" fill="#feca57" />
+  </svg>
+);
+
 const SplashScreen = ({ onComplete }) => {
   const [isFadingOut, setIsFadingOut] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -36,7 +71,7 @@ const SplashScreen = ({ onComplete }) => {
 
     const ctx = canvas.getContext('2d');
     const sceneData = createGlobeSceneData();
-    const startTime = performance.now();
+    let startTime = null;
     let rafId = 0;
 
     const resize = () => {
@@ -53,22 +88,30 @@ const SplashScreen = ({ onComplete }) => {
     resize();
     window.addEventListener('resize', resize);
 
+    // Failsafe completion timer in case background tab throttles requestAnimationFrame
+    const failsafeTimer = setTimeout(handleFinish, DURATION_MS + 450);
+
     const animate = (now) => {
-      const elapsedMs = now - startTime;
+      if (startTime === null) startTime = now;
+      const elapsedMs = Math.max(0, now - startTime);
       const elapsedSec = elapsedMs / 1000;
 
       // Smooth pointer interpolation
       pointerRef.current.x += (pointerRef.current.targetX - pointerRef.current.x) * 0.08;
       pointerRef.current.y += (pointerRef.current.targetY - pointerRef.current.y) * 0.08;
 
-      renderGlobeFrame(
-        ctx,
-        window.innerWidth,
-        window.innerHeight,
-        elapsedSec,
-        pointerRef.current,
-        sceneData
-      );
+      try {
+        renderGlobeFrame(
+          ctx,
+          window.innerWidth,
+          window.innerHeight,
+          elapsedSec,
+          pointerRef.current,
+          sceneData
+        );
+      } catch (err) {
+        console.error('3D Splash render error:', err);
+      }
 
       const pct = Math.min(100, Math.round((elapsedMs / DURATION_MS) * 100));
       setProgress(pct);
@@ -85,6 +128,7 @@ const SplashScreen = ({ onComplete }) => {
 
     return () => {
       cancelAnimationFrame(rafId);
+      clearTimeout(failsafeTimer);
       window.removeEventListener('resize', resize);
     };
   }, []);
@@ -136,44 +180,39 @@ const SplashScreen = ({ onComplete }) => {
         </button>
       </div>
 
-      {/* Center 3D Perspective Holographic Emblem & Typography */}
+      {/* Center 3D Perspective Holographic Emblem & Title (positioned low enough to keep the 3D globe clear) */}
       <div
-        className="relative z-10 flex-1 w-full flex flex-col items-center justify-center px-4 text-center pointer-events-none"
+        className="relative z-10 flex-1 w-full flex flex-col items-center justify-end pb-10 sm:pb-14 px-4 text-center pointer-events-none"
         style={{ perspective: '1200px' }}
       >
         <div
-          className="flex flex-col items-center gap-5 transition-transform duration-200 ease-out splash-3d-enter"
+          className="flex flex-col items-center gap-4 transition-transform duration-200 ease-out splash-3d-enter"
           style={{
             transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
             transformStyle: 'preserve-3d'
           }}
         >
-          {/* Floating 3D Medallion with Orbital Halo */}
-          <div className="relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center">
-            <div className="absolute inset-0 rounded-full border border-marigoldGold/40 splash-orbit-spin shadow-[0_0_35px_rgba(255,107,107,0.35)]" />
-            <div className="absolute inset-1.5 rounded-full border border-dashed border-oceanTeal/45 splash-orbit-reverse" />
+          {/* Floating Transparent Glass Medallion with Custom 3D Compass SVG Logo */}
+          <div className="relative w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
+            <div className="absolute inset-0 rounded-full border border-marigoldGold/45 splash-orbit-spin shadow-[0_0_30px_rgba(255,107,107,0.3)]" />
+            <div className="absolute inset-1.5 rounded-full border border-dashed border-oceanTeal/50 splash-orbit-reverse" />
             <div
-              className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#fbf7f4]/95 p-1.5 shadow-2xl border border-amber-400/40 flex items-center justify-center"
-              style={{ transform: 'translateZ(36px)' }}
+              className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#0a1020]/75 border border-white/15 backdrop-blur-xl shadow-2xl flex items-center justify-center"
+              style={{ transform: 'translateZ(34px)' }}
             >
-              <img
-                src="/app-icon.png"
-                alt="India Tour Planner"
-                className="w-full h-full object-contain"
-                draggable="false"
-              />
+              <CustomCompassLogo />
             </div>
           </div>
 
           {/* 3D Layered Glass Title */}
           <div
-            className="px-6 py-4 rounded-2xl bg-[#080b11]/55 border border-white/10 backdrop-blur-md shadow-[0_20px_60px_rgba(0,0,0,0.6)] flex flex-col items-center gap-1.5"
-            style={{ transform: 'translateZ(24px)' }}
+            className="px-6 py-3.5 rounded-2xl bg-[#080b11]/65 border border-white/10 backdrop-blur-md shadow-[0_20px_60px_rgba(0,0,0,0.6)] flex flex-col items-center gap-1"
+            style={{ transform: 'translateZ(22px)' }}
           >
             <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
               India <span className="gradient-text-accent">Tour Planner</span>
             </h1>
-            <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.22em] text-slate-300">
+            <p className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.22em] text-slate-300">
               Explore Heritage • Mountains • Coastlines
             </p>
           </div>
