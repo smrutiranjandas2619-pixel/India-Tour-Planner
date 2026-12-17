@@ -657,4 +657,57 @@ select option {
   position: relative;
 }
 
+/* 3D Splash Screen Animations */
+@keyframes splash3DEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 28px, -120px) scale(0.86);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes splashOrbitSpin {
+  from {
+    transform: rotateX(62deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(62deg) rotateZ(360deg);
+  }
+}
+
+@keyframes splashOrbitReverse {
+  from {
+    transform: rotateY(58deg) rotateZ(360deg);
+  }
+  to {
+    transform: rotateY(58deg) rotateZ(0deg);
+  }
+}
+
+.splash-3d-enter {
+  animation: splash3DEnter 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.splash-orbit-spin {
+  animation: splashOrbitSpin 5.5s linear infinite;
+}
+
+.splash-orbit-reverse {
+  animation: splashOrbitReverse 7s linear infinite;
+}
+
+/* Keep 3D splash screen contrast high even when Normal (light) mode is saved */
+.light-mode .splash-3d-root .text-white {
+  color: #ffffff !important;
+}
+
+.light-mode .splash-3d-root .text-slate-300,
+.light-mode .splash-3d-root .text-slate-400 {
+  color: #cbd5e1 !important;
+}
+
+
 
