@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import Tilt3DCard from '../components/Tilt3DCard';
 
 const AboutUs = () => {
   const { user } = useAuth();
@@ -33,49 +34,57 @@ const AboutUs = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="p-4 rounded-xl bg-slate-950/40 border border-[rgba(255,255,255,0.06)] flex flex-col gap-1.5">
-            <h3 className="text-sm font-extrabold text-sunsetCoral flex items-center gap-2">
-              <i className="fa-solid fa-route"></i>
-              Day-Wise Itinerary Builder
-            </h3>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Generate tailored multi-day travel plans matched to your trip duration, travel pace, transport preference,
-              and accommodation tier—without clutter.
-            </p>
-          </div>
+          <Tilt3DCard intensity={6} className="rounded-xl">
+            <div className="card-3d-lift h-full p-4 rounded-xl bg-slate-950/40 border border-[rgba(255,255,255,0.06)] flex flex-col gap-1.5">
+              <h3 className="text-sm font-extrabold text-sunsetCoral flex items-center gap-2">
+                <i className="fa-solid fa-route"></i>
+                Day-Wise Itinerary Builder
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Generate tailored multi-day travel plans matched to your trip duration, travel pace, transport preference,
+                and accommodation tier—without clutter.
+              </p>
+            </div>
+          </Tilt3DCard>
 
-          <div className="p-4 rounded-xl bg-slate-950/40 border border-[rgba(255,255,255,0.06)] flex flex-col gap-1.5">
-            <h3 className="text-sm font-extrabold text-marigoldGold flex items-center gap-2">
-              <i className="fa-solid fa-indian-rupee-sign"></i>
-              Smart Expense &amp; Split Estimator
-            </h3>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Estimate lodging, dining, local transport, and contingency costs clearly across budget, medium, and comfort
-              styles, plus split group expenses cleanly.
-            </p>
-          </div>
+          <Tilt3DCard intensity={6} className="rounded-xl">
+            <div className="card-3d-lift h-full p-4 rounded-xl bg-slate-950/40 border border-[rgba(255,255,255,0.06)] flex flex-col gap-1.5">
+              <h3 className="text-sm font-extrabold text-marigoldGold flex items-center gap-2">
+                <i className="fa-solid fa-indian-rupee-sign"></i>
+                Smart Expense &amp; Split Estimator
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Estimate lodging, dining, local transport, and contingency costs clearly across budget, medium, and comfort
+                styles, plus split group expenses cleanly.
+              </p>
+            </div>
+          </Tilt3DCard>
 
-          <div className="p-4 rounded-xl bg-slate-950/40 border border-[rgba(255,255,255,0.06)] flex flex-col gap-1.5">
-            <h3 className="text-sm font-extrabold text-oceanTeal flex items-center gap-2">
-              <i className="fa-solid fa-map"></i>
-              Interactive Route Visualization
-            </h3>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Explore sightseeing spots, distance calculations, and neighborhood context directly on interactive maps
-              powered by OpenStreetMap and Leaflet.
-            </p>
-          </div>
+          <Tilt3DCard intensity={6} className="rounded-xl">
+            <div className="card-3d-lift h-full p-4 rounded-xl bg-slate-950/40 border border-[rgba(255,255,255,0.06)] flex flex-col gap-1.5">
+              <h3 className="text-sm font-extrabold text-oceanTeal flex items-center gap-2">
+                <i className="fa-solid fa-map"></i>
+                Interactive Route Visualization
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Explore sightseeing spots, distance calculations, and neighborhood context directly on interactive maps
+                powered by OpenStreetMap and Leaflet.
+              </p>
+            </div>
+          </Tilt3DCard>
 
-          <div className="p-4 rounded-xl bg-slate-950/40 border border-[rgba(255,255,255,0.06)] flex flex-col gap-1.5">
-            <h3 className="text-sm font-extrabold text-royalIndigo flex items-center gap-2">
-              <i className="fa-solid fa-book-open"></i>
-              Original Regional Guides
-            </h3>
-            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Browse practical editorial travel guides covering seasonality, rail and road connections, local cuisine,
-              and respectful cultural etiquette across India.
-            </p>
-          </div>
+          <Tilt3DCard intensity={6} className="rounded-xl">
+            <div className="card-3d-lift h-full p-4 rounded-xl bg-slate-950/40 border border-[rgba(255,255,255,0.06)] flex flex-col gap-1.5">
+              <h3 className="text-sm font-extrabold text-royalIndigo flex items-center gap-2">
+                <i className="fa-solid fa-book-open"></i>
+                Original Regional Guides
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Browse practical editorial travel guides covering seasonality, rail and road connections, local cuisine,
+                and respectful cultural etiquette across India.
+              </p>
+            </div>
+          </Tilt3DCard>
         </div>
 
         <div className="flex flex-col gap-2">
@@ -105,7 +114,7 @@ const AboutUs = () => {
           </div>
           <Link
             to={user ? '/dashboard' : '/login'}
-            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sunsetCoral to-marigoldGold text-white text-xs font-extrabold uppercase tracking-wider hover:brightness-110 transition active:scale-95"
+            className="btn-3d-shine px-5 py-2.5 rounded-xl bg-gradient-to-r from-sunsetCoral to-marigoldGold text-white text-xs font-extrabold uppercase tracking-wider hover:brightness-110 transition active:scale-95"
           >
             {user ? 'Go to Trip Planner' : 'Start Planning'}
           </Link>

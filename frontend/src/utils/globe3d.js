@@ -103,13 +103,19 @@ export function createGlobeSceneData() {
 }
 
 /** Renders one frame of the 3D globe, flight arcs, orbital rings, and stardust. */
-export function renderGlobeFrame(ctx, width, height, rawElapsedSec, pointer, sceneData) {
+export function renderGlobeFrame(ctx, width, height, rawElapsedSec, pointer, sceneData, options = {}) {
+  const {
+    centerYRatio = 0.43,
+    radiusBase = 0.24,
+    radiusGrow = 0.06,
+    showLabels = true
+  } = options;
   const elapsedSec = Math.max(0, rawElapsedSec);
   const cx = width * 0.5;
-  const cy = height * 0.43;
+  const cy = height * centerYRatio;
   const minDim = Math.min(width, height);
   const introEase = 1 - Math.pow(1 - Math.min(1, elapsedSec / 1.15), 3);
-  const radius = minDim * (0.24 + 0.06 * introEase);
+  const radius = minDim * (radiusBase + radiusGrow * introEase);
   const fov = minDim * 1.35;
 
   // Smooth continuous 3D camera sweep + interactive pointer parallax
@@ -315,7 +321,7 @@ export function renderGlobeFrame(ctx, width, height, rawElapsedSec, pointer, sce
     ctx.fill();
     ctx.shadowBlur = 0;
 
-    if (p.z < -radius * 0.1) {
+    if (showLabels && p.z < -radius * 0.1) {
       ctx.fillStyle = 'rgba(248, 250, 252, 0.85)';
       ctx.fillText(hub.name, p.px + 6, p.py + 3);
     }

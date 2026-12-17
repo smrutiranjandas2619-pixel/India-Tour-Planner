@@ -348,7 +348,7 @@ const TripPlannerForm = ({ onSubmitPlan, loading }) => {
         <button 
           type="submit" 
           disabled={loading}
-          className="w-full py-3 mt-2 bg-gradient-to-r from-sunsetCoral to-marigoldGold text-white hover:brightness-110 active:scale-[0.98] font-bold rounded-xl transition duration-300 shadow-md shadow-sunsetCoral/10 flex items-center justify-center gap-2 disabled:brightness-75"
+          className="btn-3d-shine w-full py-3 mt-2 bg-gradient-to-r from-sunsetCoral to-marigoldGold text-white hover:brightness-110 active:scale-[0.98] font-bold rounded-xl transition duration-300 shadow-md shadow-sunsetCoral/10 flex items-center justify-center gap-2 disabled:brightness-75"
         >
           <i className="fa-solid fa-magnifying-glass"></i>
           <span>{loading ? "Searching..." : "Search"}</span>

@@ -10,6 +10,7 @@ import Chatbot from '../components/Chatbot';
 import FoodCard from '../components/FoodCard';
 import VehicleRentalCard from '../components/VehicleRentalCard';
 import HotelCard from '../components/HotelCard';
+import Globe3DWidget from '../components/Globe3DWidget';
 import { getDynamicHotels, getDynamicRestaurants } from '../utils/seededAccommodations';
 
 
@@ -738,9 +739,9 @@ Join the tour or design yours!`;
   }
 
   const renderEmptyMobileState = (tabName) => (
-    <div className="flex flex-col items-center justify-center py-16 px-6 text-center glass-panel bg-slate-950/20 border border-dashed border-slate-800 rounded-2xl max-w-sm mx-auto mt-10">
-      <div className="w-16 h-16 rounded-full bg-slate-900/60 flex items-center justify-center text-slate-500 mb-4 border border-slate-800">
-        <i className="fa-solid fa-sliders text-2xl text-marigoldGold animate-pulse"></i>
+    <div className="flex flex-col items-center justify-center py-8 px-6 text-center glass-panel bg-slate-950/25 border border-dashed border-slate-800 rounded-2xl max-w-sm mx-auto mt-6">
+      <div className="w-full max-w-[210px] mb-2">
+        <Globe3DWidget className="h-36" showLabels={false} />
       </div>
       <h3 className="text-sm font-bold text-white uppercase tracking-wider">Configure Your Trip</h3>
       <p className="text-xs text-slate-500 mt-2 max-w-[260px] leading-relaxed">
@@ -748,7 +749,7 @@ Join the tour or design yours!`;
       </p>
       <button 
         onClick={() => setMobileWorkTab('setup')}
-        className="mt-6 px-5 py-2.5 bg-gradient-to-r from-sunsetCoral to-marigoldGold hover:brightness-110 text-white text-[10px] font-extrabold uppercase tracking-wider rounded-xl transition duration-200 shadow-lg shadow-sunsetCoral/15 cursor-pointer"
+        className="btn-3d-shine mt-5 px-5 py-2.5 bg-gradient-to-r from-sunsetCoral to-marigoldGold hover:brightness-110 text-white text-[10px] font-extrabold uppercase tracking-wider rounded-xl transition duration-200 shadow-lg shadow-sunsetCoral/15 cursor-pointer"
       >
         Configure Now
       </button>
@@ -944,7 +945,7 @@ Join the tour or design yours!`;
                 {/* Header Live Information Banners */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {/* Live Weather */}
-                  <div className="glass-panel p-3 flex items-center gap-3">
+                  <div className="glass-panel card-3d-lift p-3 flex items-center gap-3">
                     <div className="w-9 h-9 rounded-lg bg-sky-500/10 flex items-center justify-center text-sky-400">
                       <i className="fa-solid fa-cloud-sun text-lg"></i>
                     </div>
@@ -954,7 +955,7 @@ Join the tour or design yours!`;
                     </div>
                   </div>
                   {/* Recommended Vehicle */}
-                  <div className="glass-panel p-3 flex items-center gap-3">
+                  <div className="glass-panel card-3d-lift p-3 flex items-center gap-3">
                     <div className="w-9 h-9 rounded-lg bg-orange-500/10 flex items-center justify-center text-orange-400">
                       <i className="fa-solid fa-motorcycle text-lg"></i>
                     </div>
@@ -964,7 +965,7 @@ Join the tour or design yours!`;
                     </div>
                   </div>
                   {/* Safety Index */}
-                  <div className="glass-panel p-3 flex items-center gap-3">
+                  <div className="glass-panel card-3d-lift p-3 flex items-center gap-3">
                     <div className="w-9 h-9 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400">
                       <i className="fa-solid fa-shield-halved text-lg"></i>
                     </div>
@@ -974,7 +975,7 @@ Join the tour or design yours!`;
                     </div>
                   </div>
                   {/* Crowd density */}
-                  <div className="glass-panel p-3 flex items-center gap-3">
+                  <div className="glass-panel card-3d-lift p-3 flex items-center gap-3">
                     <div className="w-9 h-9 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-400">
                       <i className="fa-solid fa-users-rays text-lg"></i>
                     </div>

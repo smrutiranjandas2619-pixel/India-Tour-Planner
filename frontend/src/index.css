@@ -709,5 +709,126 @@ select option {
   color: #cbd5e1 !important;
 }
 
+/* In-app 3D Ambient Stage, Floating Depth & Specular Micro-interactions */
+@keyframes float3DSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotateX(0deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 18px) rotateX(3deg);
+  }
+}
+
+@keyframes orbDriftA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(35px, -28px, 0) scale(1.08);
+  }
+}
+
+@keyframes orbDriftB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-40px, 24px, 0) scale(1.1);
+  }
+}
+
+@keyframes gridScroll3D {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 56px;
+  }
+}
+
+.ambient-3d-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  perspective: 900px;
+}
+
+.ambient-3d-grid {
+  position: absolute;
+  left: -25%;
+  right: -25%;
+  bottom: -18%;
+  height: 58%;
+  transform-origin: center bottom;
+  transform: rotateX(68deg);
+  background-image:
+    linear-gradient(to right, rgba(129, 140, 248, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(29, 209, 161, 0.08) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.55) 0%, transparent 85%);
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.55) 0%, transparent 85%);
+  animation: gridScroll3D 6s linear infinite;
+}
+
+.ambient-3d-orb-a {
+  animation: orbDriftA 14s ease-in-out infinite;
+}
+
+.ambient-3d-orb-b {
+  animation: orbDriftB 17s ease-in-out infinite;
+}
+
+.float-3d-slow {
+  animation: float3DSlow 5.5s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+
+.card-3d-lift {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+  transform-style: preserve-3d;
+}
+
+.card-3d-lift:hover {
+  transform: perspective(900px) translateY(-4px) rotateX(2.5deg);
+  box-shadow: 0 18px 40px -12px rgba(255, 107, 107, 0.16), 0 10px 24px -8px rgba(0, 0, 0, 0.45);
+}
+
+.btn-3d-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-3d-shine::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+  transition: left 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-3d-shine:hover::after {
+  left: 145%;
+}
+
+.light-mode .ambient-3d-grid {
+  background-image:
+    linear-gradient(to right, rgba(99, 102, 241, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 185, 129, 0.08) 1px, transparent 1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-3d-grid,
+  .ambient-3d-orb-a,
+  .ambient-3d-orb-b,
+  .float-3d-slow {
+    animation: none !important;
+  }
+}
+
 
 

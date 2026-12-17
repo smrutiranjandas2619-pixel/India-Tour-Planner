@@ -13,12 +13,21 @@ const App = () => {
     <BrowserRouter>
       <AuthProvider>
         {showSplash && <SplashScreen onComplete={() => setShowSplash(false)} />}
-        <div className="flex flex-col min-h-screen bg-[#080b11]">
+        <div className="relative flex flex-col min-h-screen bg-[#080b11]">
+          {/* Subtle 3D Ambient Horizon & Volumetric Lighting Stage */}
+          <div className="ambient-3d-stage" aria-hidden="true">
+            <div className="ambient-3d-orb-a absolute -top-24 -left-24 w-96 h-96 rounded-full bg-sunsetCoral/10 blur-3xl" />
+            <div className="ambient-3d-orb-b absolute top-1/3 -right-24 w-[28rem] h-[28rem] rounded-full bg-oceanTeal/10 blur-3xl" />
+            <div className="ambient-3d-grid" />
+          </div>
+
           <Navbar />
-          <main className="flex-grow pt-[112px] sm:pt-[76px]">
+          <main className="relative z-10 flex-grow pt-[112px] sm:pt-[76px]">
             <AppRoutes />
           </main>
-          <Footer />
+          <div className="relative z-10">
+            <Footer />
+          </div>
         </div>
       </AuthProvider>
     </BrowserRouter>
