@@ -165,13 +165,8 @@ const SplashScreen = ({ onComplete }) => {
       {/* Real-time 3D Canvas Layer */}
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none" />
 
-      {/* Top Bar with Brand Badge & Skip Button */}
-      <div className="relative z-20 w-full flex items-center justify-between px-5 sm:px-8 pt-[max(1.25rem,env(safe-area-inset-top))] pb-3">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 backdrop-blur-md text-[10px] font-bold uppercase tracking-widest text-oceanTeal">
-          <span className="w-1.5 h-1.5 rounded-full bg-oceanTeal animate-pulse"></span>
-          3D Interactive Route Engine
-        </div>
-
+      {/* Top Bar with Skip Button */}
+      <div className="relative z-20 w-full flex items-center justify-end px-5 sm:px-8 pt-[max(1.25rem,env(safe-area-inset-top))] pb-3">
         <button
           onClick={handleFinish}
           className="text-[11px] font-bold uppercase tracking-widest text-slate-200 hover:text-white px-4 py-1.5 rounded-full border border-white/15 hover:border-sunsetCoral/60 bg-slate-900/60 hover:bg-slate-800/80 backdrop-blur-md transition-all active:scale-95 shadow-lg"
