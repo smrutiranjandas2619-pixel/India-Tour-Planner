@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import PhoneSignup from '../components/auth/PhoneSignup';
+import Globe3DWidget from '../components/Globe3DWidget';
 import { auth, GoogleAuthProvider, signInWithPopup } from '../services/firebase';
 
 const Register = () => {
@@ -80,6 +81,9 @@ const Register = () => {
   return (
     <section className="flex items-center justify-center min-h-[65vh] w-full p-4 animate-fade-in">
       <div className="glass-panel w-full max-w-md p-6 md:p-8 flex flex-col gap-6">
+        <div className="w-full rounded-xl bg-[#060913]/65 border border-[rgba(255,255,255,0.06)] overflow-hidden">
+          <Globe3DWidget className="h-28" showLabels={false} />
+        </div>
         <div className="text-center flex flex-col gap-1">
           <h2 className="text-2xl font-extrabold text-white">Create Account</h2>
           <p className="text-xs text-slate-400">Start planning custom optimized day-wise itineraries across India</p>

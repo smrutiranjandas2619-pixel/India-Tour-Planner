@@ -764,11 +764,11 @@ select option {
   transform-origin: center bottom;
   transform: rotateX(68deg);
   background-image:
-    linear-gradient(to right, rgba(129, 140, 248, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(29, 209, 161, 0.08) 1px, transparent 1px);
+    linear-gradient(to right, rgba(129, 140, 248, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(29, 209, 161, 0.14) 1px, transparent 1px);
   background-size: 56px 56px;
-  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.55) 0%, transparent 85%);
-  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.55) 0%, transparent 85%);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, transparent 88%);
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.72) 0%, transparent 88%);
   animation: gridScroll3D 6s linear infinite;
 }
 

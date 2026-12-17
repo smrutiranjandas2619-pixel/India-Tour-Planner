@@ -1,5 +1,6 @@
 import React from 'react';
 import { marked } from 'marked';
+import Globe3DWidget from './Globe3DWidget';
 
 const ItineraryCard = ({ 
   tripData, 
@@ -77,11 +78,13 @@ const ItineraryCard = ({
 
   if (!tripData || !tripData.ai_response) {
     return (
-      <div className="text-center text-slate-400 py-10 flex flex-col items-center justify-center gap-3">
-        <i className="fa-solid fa-wand-magic-sparkles text-4xl text-slate-700 animate-pulse"></i>
-        <div>
-          <p className="font-bold">Consultant is ready to compile travel routes</p>
-          <p className="text-xs text-slate-500">Configure your parameters and click "Search" to start</p>
+      <div className="text-center text-slate-400 py-6 flex flex-col items-center justify-center gap-3">
+        <div className="w-full max-w-md rounded-2xl bg-[#060913]/60 border border-[rgba(255,255,255,0.06)] overflow-hidden">
+          <Globe3DWidget className="h-52" />
+        </div>
+        <div className="mt-1">
+          <p className="font-bold text-white">Consultant is ready to compile travel routes</p>
+          <p className="text-xs text-slate-400 mt-0.5">Configure your parameters and click &quot;Search&quot; to start</p>
         </div>
       </div>
     );

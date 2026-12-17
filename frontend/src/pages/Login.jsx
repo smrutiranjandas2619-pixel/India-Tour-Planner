@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import PhoneLogin from '../components/auth/PhoneLogin';
+import Globe3DWidget from '../components/Globe3DWidget';
 import { auth, GoogleAuthProvider, signInWithPopup } from '../services/firebase';
 
 const Login = () => {
@@ -81,6 +82,9 @@ const Login = () => {
   return (
     <section className="flex items-center justify-center min-h-[calc(100vh-120px)] w-full px-3 py-4 animate-fade-in">
       <div className="glass-panel w-full max-w-md p-5 sm:p-8 flex flex-col gap-5 rounded-2xl border border-white/10 shadow-2xl">
+        <div className="w-full rounded-xl bg-[#060913]/65 border border-[rgba(255,255,255,0.06)] overflow-hidden">
+          <Globe3DWidget className="h-28" showLabels={false} />
+        </div>
         <div className="text-center flex flex-col gap-1">
           <h2 className="text-2xl font-extrabold text-white">Welcome Back</h2>
         </div>

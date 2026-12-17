@@ -818,6 +818,37 @@ Join the tour or design yours!`;
           <div className={`lg:block ${mobileWorkTab === 'setup' ? 'block' : 'hidden'}`}>
             <TripPlannerForm onSubmitPlan={handlePlanTrip} loading={loading} />
           </div>
+
+          {/* 3D Route Synthesis Loader (when searching) */}
+          {loading && (
+            <div className={`lg:block ${mobileWorkTab === 'setup' ? 'block mt-2' : 'hidden'}`}>
+              <div className="glass-panel p-4 flex flex-col items-center text-center gap-2 border border-sunsetCoral/30 bg-[#060913]/75 animate-fade-in">
+                <div className="w-full rounded-xl overflow-hidden">
+                  <Globe3DWidget className="h-44" />
+                </div>
+                <p className="text-xs font-extrabold uppercase tracking-wider text-marigoldGold flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-sunsetCoral animate-ping"></span>
+                  Synthesizing Route &amp; Budget...
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Mobile Configure 3D Preview (visible before first search; replaced by Smart Expense Estimator after search) */}
+          {!tripData && !loading && (
+            <div className={`lg:hidden ${mobileWorkTab === 'setup' ? 'block mt-2' : 'hidden'}`}>
+              <div className="glass-panel p-4 flex flex-col gap-2 bg-[#060913]/65">
+                <div className="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider">
+                  <span className="text-oceanTeal flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-oceanTeal animate-pulse"></span>
+                    Live 3D India Route Radar
+                  </span>
+                  <span className="text-slate-400 text-[10px]">Interactive</span>
+                </div>
+                <Globe3DWidget className="h-44" />
+              </div>
+            </div>
+          )}
           
           {/* Budget Calculator - on desktop, and under setup (Configure) tab on mobile */}
           <div className={`lg:block ${mobileWorkTab === 'setup' && tripData ? 'block mt-2' : 'hidden'}`}>
