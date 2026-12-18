@@ -18,6 +18,11 @@ class LoginRequest(BaseModel):
     email: str
     password: str
 
+def _is_unique_constraint_error(err: Exception) -> bool:
+    """Detects duplicate-key errors across both local SQLite and Turso libSQL."""
+    msg = str(err)
+    return isinstance(err, sqlite3.IntegrityError) or "UNIQUE constraint" in msg or "SQLITE_CONSTRAINT" in msg
+
 @router.post("/signup")
 async def signup(request: SignupRequest):
     name = request.name.strip()
@@ -29,17 +34,18 @@ async def signup(request: SignupRequest):
         
     hashed = hash_password(password)
     
+    conn = get_db_connection()
     try:
-        conn = get_db_connection()
         cursor = conn.cursor()
         cursor.execute("INSERT INTO users (name, email, password) VALUES (?, ?, ?)", (name, email, hashed))
         conn.commit()
-        conn.close()
         return {"success": True, "message": "User registered successfully!"}
-    except sqlite3.IntegrityError:
-        raise HTTPException(status_code=400, detail="An account with this email already exists.")
     except Exception as e:
+        if _is_unique_constraint_error(e):
+            raise HTTPException(status_code=400, detail="An account with this email already exists.")
         raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        conn.close()
 
 @router.post("/login")
 async def login(req_body: LoginRequest, request: Request):
@@ -300,12 +306,15 @@ async def phone_signup(body: PhoneSignupRequest, request: Request):
                 "avatar": user["avatar"]
             }
         }
-    except sqlite3.IntegrityError:
-        conn.close()
-        raise HTTPException(status_code=400, detail="An account with this phone number already exists.")
+    except HTTPException:
+        if conn:
+            conn.close()
+        raise
     except Exception as e:
         if conn:
             conn.close()
+        if _is_unique_constraint_error(e):
+            raise HTTPException(status_code=400, detail="An account with this phone number already exists.")
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.post("/phone-login")
