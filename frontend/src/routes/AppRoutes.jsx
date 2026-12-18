@@ -1,5 +1,6 @@
 import React from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 
 import Login from '../pages/Login';
@@ -66,49 +67,61 @@ const HomeRoute = () => {
 };
 
 const AppRoutes = () => {
-  return (
-    <Routes>
-      <Route path="/" element={<HomeRoute />} />
+  const location = useLocation();
 
-      {/* Public Editorial & Information Pages */}
-      <Route path="/guides" element={<TravelGuides />} />
-      <Route path="/guides/:slug" element={<TravelGuides />} />
-      <Route path="/about" element={<AboutUs />} />
-      <Route path="/contact" element={<ContactUs />} />
-      <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-      
-      <Route path="/login" element={
-        <GuestRoute>
-          <Login />
-        </GuestRoute>
-      } />
-      
-      <Route path="/signup" element={
-        <GuestRoute>
-          <Register />
-        </GuestRoute>
-      } />
-      
-      <Route path="/dashboard" element={
-        <ProtectedRoute>
-          <Dashboard />
-        </ProtectedRoute>
-      } />
-      
-      <Route path="/profile" element={
-        <ProtectedRoute>
-          <Profile />
-        </ProtectedRoute>
-      } />
-      
-      <Route path="/my-trips" element={
-        <ProtectedRoute>
-          <MyTrips />
-        </ProtectedRoute>
-      } />
-      
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+  return (
+    <AnimatePresence mode="wait">
+      <motion.div
+        key={location.pathname}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -8 }}
+        transition={{ duration: 0.22, ease: 'easeOut' }}
+      >
+        <Routes location={location}>
+          <Route path="/" element={<HomeRoute />} />
+
+          {/* Public Editorial & Information Pages */}
+          <Route path="/guides" element={<TravelGuides />} />
+          <Route path="/guides/:slug" element={<TravelGuides />} />
+          <Route path="/about" element={<AboutUs />} />
+          <Route path="/contact" element={<ContactUs />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+          
+          <Route path="/login" element={
+            <GuestRoute>
+              <Login />
+            </GuestRoute>
+          } />
+          
+          <Route path="/signup" element={
+            <GuestRoute>
+              <Register />
+            </GuestRoute>
+          } />
+          
+          <Route path="/dashboard" element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/profile" element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          } />
+          
+          <Route path="/my-trips" element={
+            <ProtectedRoute>
+              <MyTrips />
+            </ProtectedRoute>
+          } />
+          
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </motion.div>
+    </AnimatePresence>
   );
 };
 

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { marked } from 'marked';
 
 import TripPlannerForm from '../components/TripPlannerForm';
@@ -760,53 +761,35 @@ Join the tour or design yours!`;
     <div className="flex flex-col gap-0 w-full">
       {/* Mobile Premium Workspace Switcher Header */}
       <div className="lg:hidden w-full z-10 bg-[#080b11]/90 backdrop-blur-md border-b border-[rgba(255,255,255,0.06)] py-3 px-2 flex justify-around gap-1.5 shrink-0">
-        <button
-          onClick={() => setMobileWorkTab('setup')}
-          className={`flex-1 py-2 px-1 rounded-xl text-[9px] font-black uppercase tracking-wider flex flex-col items-center gap-1.5 transition-all cursor-pointer ${
-            mobileWorkTab === 'setup'
-              ? 'bg-gradient-to-r from-sunsetCoral to-marigoldGold text-white shadow-lg shadow-sunsetCoral/15 scale-[1.03]'
-              : 'bg-slate-900/40 text-slate-400 border border-[rgba(255,255,255,0.03)]'
-          }`}
-        >
-          <i className="fa-solid fa-sliders text-xs"></i>
-          <span>Configure</span>
-        </button>
-        
-        <button
-          onClick={() => setMobileWorkTab('map')}
-          className={`flex-1 py-2 px-1 rounded-xl text-[9px] font-black uppercase tracking-wider flex flex-col items-center gap-1.5 transition-all cursor-pointer ${
-            mobileWorkTab === 'map'
-              ? 'bg-gradient-to-r from-sunsetCoral to-marigoldGold text-white shadow-lg shadow-sunsetCoral/15 scale-[1.03]'
-              : 'bg-slate-900/40 text-slate-400 border border-[rgba(255,255,255,0.03)]'
-          }`}
-        >
-          <i className="fa-solid fa-map-location-dot text-xs"></i>
-          <span>Map & Route</span>
-        </button>
-
-        <button
-          onClick={() => setMobileWorkTab('itinerary')}
-          className={`flex-1 py-2 px-1 rounded-xl text-[9px] font-black uppercase tracking-wider flex flex-col items-center gap-1.5 transition-all cursor-pointer ${
-            mobileWorkTab === 'itinerary'
-              ? 'bg-gradient-to-r from-sunsetCoral to-marigoldGold text-white shadow-lg shadow-sunsetCoral/15 scale-[1.03]'
-              : 'bg-slate-900/40 text-slate-400 border border-[rgba(255,255,255,0.03)]'
-          }`}
-        >
-          <i className="fa-solid fa-route text-xs"></i>
-          <span>Itinerary</span>
-        </button>
-
-        <button
-          onClick={() => setMobileWorkTab('finances')}
-          className={`flex-1 py-2 px-1 rounded-xl text-[9px] font-black uppercase tracking-wider flex flex-col items-center gap-1.5 transition-all cursor-pointer ${
-            mobileWorkTab === 'finances'
-              ? 'bg-gradient-to-r from-sunsetCoral to-marigoldGold text-white shadow-lg shadow-sunsetCoral/15 scale-[1.03]'
-              : 'bg-slate-900/40 text-slate-400 border border-[rgba(255,255,255,0.03)]'
-          }`}
-        >
-          <i className="fa-solid fa-wallet text-xs"></i>
-          <span>Expense Splitter</span>
-        </button>
+        {[
+          { id: 'setup', icon: 'fa-sliders', label: 'Configure' },
+          { id: 'map', icon: 'fa-map-location-dot', label: 'Map & Route' },
+          { id: 'itinerary', icon: 'fa-route', label: 'Itinerary' },
+          { id: 'finances', icon: 'fa-wallet', label: 'Expense Splitter' }
+        ].map((tab) => {
+          const isActive = mobileWorkTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => setMobileWorkTab(tab.id)}
+              className={`relative flex-1 py-2 px-1 rounded-xl text-[9px] font-black uppercase tracking-wider flex flex-col items-center gap-1.5 transition-colors cursor-pointer ${
+                isActive
+                  ? 'text-white'
+                  : 'bg-slate-900/40 text-slate-400 border border-[rgba(255,255,255,0.03)]'
+              }`}
+            >
+              {isActive && (
+                <motion.span
+                  layoutId="mobileWorkTabPill"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 rounded-xl bg-gradient-to-r from-sunsetCoral to-marigoldGold shadow-lg shadow-sunsetCoral/15"
+                />
+              )}
+              <i className={`fa-solid ${tab.icon} text-xs relative z-10`}></i>
+              <span className="relative z-10">{tab.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 max-w-[1600px] mx-auto p-4 w-full">
@@ -1382,6 +1365,14 @@ Join the tour or design yours!`;
 
         {/* Active Tab Panel Content */}
         <div className="glass-panel p-6 min-h-[480px]">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
+            >
           {activeTab === 'itinerary-tab' && (
             <div className="flex flex-col gap-6">
               <ItineraryCard 
@@ -1616,6 +1607,8 @@ Join the tour or design yours!`;
               </div>
             </div>
           )}
+            </motion.div>
+          </AnimatePresence>
         </div>
               </>
             )}
@@ -1660,8 +1653,11 @@ Join the tour or design yours!`;
             />
 
             {/* Slide-out Panel */}
-            <div 
-              className="fixed top-0 right-0 z-[2000] w-[420px] max-w-[90vw] h-screen bg-[#080b11]/95 backdrop-filter backdrop-blur-2xl border-l border-[rgba(255,255,255,0.08)] shadow-2xl animate-slide-in-right"
+            <motion.div 
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 34 }}
+              className="fixed top-0 right-0 z-[2000] w-[420px] max-w-[90vw] h-screen bg-[#080b11]/95 backdrop-filter backdrop-blur-2xl border-l border-[rgba(255,255,255,0.08)] shadow-2xl"
               style={{ display: 'flex', flexDirection: 'column', height: '100vh', width: '420px', maxWidth: '90vw' }}
             >
               {/* Header */}
@@ -1897,7 +1893,7 @@ Join the tour or design yours!`;
                   )
                 )}
               </div>
-            </div>
+            </motion.div>
           </>
         );
       })()}

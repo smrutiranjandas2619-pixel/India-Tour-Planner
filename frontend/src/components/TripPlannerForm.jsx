@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import CardAuroraBackdrop from './CardAuroraBackdrop';
 
 const INDIAN_CITIES_STATES = Array.from(new Set([
@@ -174,7 +175,12 @@ const TripPlannerForm = ({ onSubmitPlan, loading }) => {
   };
 
   return (
-    <div className="glass-panel relative p-5 flex flex-col gap-4">
+    <motion.div
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ type: 'spring', stiffness: 280, damping: 26 }}
+      className="glass-panel relative p-5 flex flex-col gap-4"
+    >
       <CardAuroraBackdrop />
       <div className="relative z-10 flex items-center gap-2 border-b border-[rgba(255,255,255,0.05)] pb-3">
         <i className="fa-solid fa-sliders text-sunsetCoral"></i>
@@ -347,16 +353,18 @@ const TripPlannerForm = ({ onSubmitPlan, loading }) => {
         </div>
 
 
-        <button 
+        <motion.button 
           type="submit" 
           disabled={loading}
-          className="btn-3d-shine w-full py-3 mt-2 bg-gradient-to-r from-sunsetCoral to-marigoldGold text-white hover:brightness-110 active:scale-[0.98] font-bold rounded-xl transition duration-300 shadow-md shadow-sunsetCoral/10 flex items-center justify-center gap-2 disabled:brightness-75"
+          whileHover={{ scale: 1.01 }}
+          whileTap={{ scale: 0.98 }}
+          className="btn-3d-shine w-full py-3 mt-2 bg-gradient-to-r from-sunsetCoral to-marigoldGold text-white hover:brightness-110 font-bold rounded-xl transition duration-300 shadow-md shadow-sunsetCoral/10 flex items-center justify-center gap-2 disabled:brightness-75"
         >
           <i className="fa-solid fa-magnifying-glass"></i>
           <span>{loading ? "Searching..." : "Search"}</span>
-        </button>
+        </motion.button>
       </form>
-    </div>
+    </motion.div>
   );
 };
 

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import Chart from 'chart.js/auto';
+import { motion } from 'framer-motion';
 import CardAuroraBackdrop from './CardAuroraBackdrop';
 
 const BudgetCalculator = ({ tripData, onOpenDetails }) => {
@@ -77,7 +78,12 @@ const BudgetCalculator = ({ tripData, onOpenDetails }) => {
   const { costs } = tripData;
 
   return (
-    <div className="glass-panel relative p-5 flex flex-col gap-4 animate-fade-in">
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+      className="glass-panel relative p-5 flex flex-col gap-4"
+    >
       <CardAuroraBackdrop />
       <div className="relative z-10 flex items-center justify-between border-b border-[rgba(255,255,255,0.05)] pb-3">
         <div className="flex items-center gap-2">
@@ -167,7 +173,7 @@ const BudgetCalculator = ({ tripData, onOpenDetails }) => {
           <p className="font-bold text-white">₹{costs.emergency_buffer.total.toLocaleString('en-IN')}</p>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 };
 

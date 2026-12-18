@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import { TRAVEL_GUIDES, INDIA_TRAVEL_ESSENTIALS } from '../data/travelGuides';
 import Tilt3DCard from '../components/Tilt3DCard';
@@ -230,8 +231,14 @@ const TravelGuides = ({ isHome = false }) => {
 
         {/* Guides Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredGuides.map((guide) => (
-            <Tilt3DCard key={guide.slug} intensity={6} className="rounded-2xl">
+          {filteredGuides.map((guide, idx) => (
+            <motion.div
+              key={guide.slug}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.28, delay: idx * 0.05, ease: 'easeOut' }}
+            >
+              <Tilt3DCard intensity={6} className="rounded-2xl h-full">
               <article className="glass-panel card-3d-lift h-full p-5 flex flex-col justify-between gap-4 hover:border-sunsetCoral/30">
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
@@ -267,6 +274,7 @@ const TravelGuides = ({ isHome = false }) => {
                 </div>
               </article>
             </Tilt3DCard>
+            </motion.div>
           ))}
         </div>
       </div>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import { marked } from 'marked';
 
@@ -391,16 +392,25 @@ const Navbar = () => {
       </header>
 
       {/* Navigation Menu Drawer */}
-      {isOpen && (
-        <>
-          {/* Backdrop Blur Overlay */}
-          <div 
-            className="fixed inset-0 z-[4000] bg-black/60 backdrop-blur-sm animate-fade-in-backdrop cursor-pointer"
-            onClick={() => setIsOpen(false)}
-          />
+      <AnimatePresence>
+        {isOpen && (
+          <>
+            {/* Backdrop Blur Overlay */}
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 z-[4000] bg-black/60 backdrop-blur-sm cursor-pointer"
+              onClick={() => setIsOpen(false)}
+            />
 
-          <aside 
-            className="fixed left-0 top-0 h-full max-h-[100dvh] z-[4050] w-[320px] max-w-[85vw] bg-[#0a0d14] border-r border-[rgba(255,255,255,0.08)] shadow-2xl flex flex-col px-5 pt-12 sm:pt-6 pb-6 animate-slide-in-left text-left overflow-y-auto"
+            <motion.aside 
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ type: 'spring', stiffness: 360, damping: 34 }}
+              className="fixed left-0 top-0 h-full max-h-[100dvh] z-[4050] w-[320px] max-w-[85vw] bg-[#0a0d14] border-r border-[rgba(255,255,255,0.08)] shadow-2xl flex flex-col px-5 pt-12 sm:pt-6 pb-6 text-left overflow-y-auto"
             style={{
               backgroundImage: 'radial-gradient(at 0% 0%, rgba(255, 107, 107, 0.05) 0px, transparent 50%)',
               paddingTop: 'max(3.25rem, calc(env(safe-area-inset-top) + 1rem))',
@@ -708,15 +718,28 @@ const Navbar = () => {
                 </div>
               </>
             )}
-          </aside>
-        </>
-      )}
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
 
 
       {/* API KEY SETTINGS MODAL */}
-      {showSettingsModal && (
-        <div className="fixed inset-0 z-[5000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md transition duration-300">
-          <div className="glass-panel w-full max-w-md p-6 animate-fade-in relative">
+      <AnimatePresence>
+        {showSettingsModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[5000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+              className="glass-panel w-full max-w-md p-6 relative"
+            >
             <button 
               onClick={() => setShowSettingsModal(false)} 
               className="absolute top-4 right-4 text-slate-400 hover:text-white text-lg transition active:scale-90"
@@ -764,15 +787,26 @@ const Navbar = () => {
                 </button>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Central AI Search Advisory Modal */}
-      {sidebarResponse && (
-        <div className="fixed inset-0 z-[5000] flex items-center justify-center p-4 bg-black/75 backdrop-blur-md transition duration-300">
-          <div 
-            className="glass-panel w-full max-w-2xl max-h-[85vh] p-6 md:p-8 animate-fade-in relative flex flex-col gap-5 overflow-y-auto modal-panel border border-[rgba(255,255,255,0.08)] shadow-2xl rounded-2xl"
+      <AnimatePresence>
+        {sidebarResponse && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[5000] flex items-center justify-center p-4 bg-black/75 backdrop-blur-md"
+          >
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.94, y: 14 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ type: 'spring', stiffness: 340, damping: 28 }}
+              className="glass-panel w-full max-w-2xl max-h-[85vh] p-6 md:p-8 relative flex flex-col gap-5 overflow-y-auto modal-panel border border-[rgba(255,255,255,0.08)] shadow-2xl rounded-2xl"
             style={{
               backgroundImage: 'radial-gradient(at 50% 0%, rgba(255, 107, 107, 0.05) 0px, transparent 50%)',
             }}
@@ -818,15 +852,26 @@ const Navbar = () => {
                 Got It, Thanks!
               </button>
             </div>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Dynamic Central AI Chatbot Modal */}
-      {showChatModal && (
-        <div className="fixed inset-0 z-[5000] flex items-center justify-center p-4 bg-black/75 backdrop-blur-md transition duration-300">
-          <div 
-            className="glass-panel w-full max-w-2xl max-h-[85vh] p-6 md:p-8 animate-fade-in relative flex flex-col gap-4 overflow-y-auto modal-panel border border-[rgba(255,255,255,0.08)] shadow-2xl rounded-2xl animate-fade-in"
+      <AnimatePresence>
+        {showChatModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[5000] flex items-center justify-center p-4 bg-black/75 backdrop-blur-md"
+          >
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.94, y: 14 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ type: 'spring', stiffness: 340, damping: 28 }}
+              className="glass-panel w-full max-w-2xl max-h-[85vh] p-6 md:p-8 relative flex flex-col gap-4 overflow-y-auto modal-panel border border-[rgba(255,255,255,0.08)] shadow-2xl rounded-2xl"
             style={{
               backgroundImage: 'radial-gradient(at 50% 0%, rgba(129, 140, 248, 0.05) 0px, transparent 50%)',
             }}
@@ -889,9 +934,10 @@ const Navbar = () => {
                 <i className="fa-solid fa-paper-plane"></i>
               </button>
             </div>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
     </>
   );
