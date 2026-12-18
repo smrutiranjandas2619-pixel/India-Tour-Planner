@@ -5,23 +5,32 @@ const MyTrips = () => {
   const navigate = useNavigate();
   const [savedTrips, setSavedTrips] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
-  const loadMyTrips = async () => {
+  const loadMyTrips = async (signal) => {
+    setLoadError('');
     try {
-      const res = await fetch('/api/trips/list');
+      const res = await fetch('/api/trips/list', { signal });
       if (res.ok) {
         const data = await res.json();
         setSavedTrips(data.trips || []);
+      } else {
+        setLoadError('Could not load saved itineraries right now.');
       }
     } catch (err) {
-      console.error("Could not sync with SQLite db:", err);
+      if (err.name !== 'AbortError') {
+        console.error("Could not sync with SQLite db:", err);
+        setLoadError('Server temporarily unreachable. Please retry.');
+      }
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadMyTrips();
+    const controller = new AbortController();
+    loadMyTrips(controller.signal);
+    return () => controller.abort();
   }, []);
 
   const handleDeleteSavedTrip = async (id) => {
@@ -60,6 +69,16 @@ const MyTrips = () => {
 
       {loading ? (
         <div className="text-center text-slate-500 font-bold py-10">Fetching your itineraries...</div>
+      ) : loadError ? (
+        <div className="text-center text-rose-400 py-10 glass-panel border border-rose-500/20 bg-rose-500/5 flex flex-col items-center gap-3">
+          <p className="font-bold text-sm">{loadError}</p>
+          <button
+            onClick={() => { setLoading(true); loadMyTrips(); }}
+            className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white rounded-xl transition"
+          >
+            Retry
+          </button>
+        </div>
       ) : savedTrips.length === 0 ? (
         <div className="text-center text-slate-500 py-10 glass-panel border-dashed border-slate-800 bg-slate-900/10">
           <i className="fa-solid fa-folder-open text-4xl text-slate-700 mb-2"></i>

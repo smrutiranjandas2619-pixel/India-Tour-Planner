@@ -72,6 +72,8 @@ const FoodCard = ({ foods, restaurants: propRestaurants, destination, onViewOnMa
                   <img 
                     src={foodImg} 
                     alt={food.name} 
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition duration-500" 
                   />
                   <div className="absolute top-2 left-2 px-2 py-0.5 bg-black/75 backdrop-blur-md border border-[rgba(255,255,255,0.08)] rounded text-[8px] font-bold text-slate-300 uppercase flex items-center">
@@ -137,6 +139,8 @@ const FoodCard = ({ foods, restaurants: propRestaurants, destination, onViewOnMa
                     <img 
                       src={rest.photo} 
                       alt={rest.name} 
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition duration-500" 
                     />
                     <div className="absolute top-2 right-2 px-2 py-0.5 bg-black/65 backdrop-blur-md border border-[rgba(255,255,255,0.08)] rounded text-[9px] font-bold text-marigoldGold uppercase flex items-center gap-0.5">

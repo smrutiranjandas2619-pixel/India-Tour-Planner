@@ -36,12 +36,12 @@ def load_env():
 load_env()
 
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, FileResponse
+from fastapi.responses import HTMLResponse, FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.middleware.cors import CORSMiddleware
 
-from app.core.database import init_db
+from app.core.database import init_db, check_db_health
 from app.api.auth_routes import router as auth_router
 from app.api.trip_routes import router as trip_router
 from app.api.budget_routes import router as budget_router
@@ -78,7 +78,10 @@ from app.utils.logger import write_safe_error_log
 @app.middleware("http")
 async def catch_exceptions_middleware(request: Request, call_next):
     try:
-        return await call_next(request)
+        response = await call_next(request)
+        if request.url.path.startswith("/assets/") and response.status_code == 200:
+            response.headers.setdefault("Cache-Control", "public, max-age=31536000, immutable")
+        return response
     except Exception as e:
         base_dir = os.path.dirname(os.path.abspath(__file__))
         log_dir = os.path.abspath(os.path.join(base_dir, "../logs"))
@@ -88,7 +91,10 @@ async def catch_exceptions_middleware(request: Request, call_next):
             write_safe_error_log(log_path)
         except Exception:
             pass
-        raise e
+        return JSONResponse(
+            status_code=500,
+            content={"detail": "Internal server error. Please try again shortly."}
+        )
 
 
 # Register routers
@@ -107,6 +113,20 @@ FRONTEND_DIST_DIR = os.path.abspath(os.path.join(BASE_DIR, "../../frontend/dist"
 if os.path.exists(FRONTEND_DIST_DIR):
     # Mount assets folder specifically
     app.mount("/assets", StaticFiles(directory=os.path.join(FRONTEND_DIST_DIR, "assets")), name="assets")
+
+@app.get("/health")
+@app.get("/api/health")
+async def health_check():
+    """Health-check endpoint for uptime monitors and Render zero-downtime checks."""
+    db_ok, db_err = check_db_health()
+    payload = {
+        "status": "ok" if db_ok else "degraded",
+        "database": "ok" if db_ok else "error",
+        "version": "2.0.0"
+    }
+    if not db_ok and db_err:
+        payload["detail"] = db_err
+    return JSONResponse(status_code=200 if db_ok else 503, content=payload)
 
 @app.get("/db-inspector", response_class=HTMLResponse)
 async def db_inspector(request: Request):
@@ -718,7 +738,10 @@ async def serve_react_frontend(request: Request, full_path: str):
             
     index_file = os.path.join(FRONTEND_DIST_DIR, "index.html")
     if os.path.exists(index_file):
-        return FileResponse(index_file)
+        return FileResponse(
+            index_file,
+            headers={"Cache-Control": "no-cache, must-revalidate"}
+        )
         
     return """
     <html>

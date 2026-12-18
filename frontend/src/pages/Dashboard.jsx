@@ -15,6 +15,8 @@ import Globe3DWidget from '../components/Globe3DWidget';
 import { getDynamicHotels, getDynamicRestaurants } from '../utils/seededAccommodations';
 
 
+const GEOCODE_CACHE = new Map();
+
 const Dashboard = () => {
   const location = useLocation();
   
@@ -55,6 +57,7 @@ const Dashboard = () => {
   ]);
   const [assistantLoading, setAssistantLoading] = useState(false);
   const assistantEndRef = useRef(null);
+  const planningInFlightRef = useRef(false);
 
   // Auto-scroll assistant
   useEffect(() => {
@@ -78,35 +81,50 @@ const Dashboard = () => {
     });
   };
 
-  // Distance calculation based on geocoding
+  // Distance calculation based on geocoding (cached + abort-safe)
   useEffect(() => {
     if (!tripData) return;
-    const start = tripData.start_location || 'Delhi';
-    const dest = tripData.destination || tripData.state_intelligence?.name || 'Goa';
-    
+    const start = (tripData.start_location || 'Delhi').trim();
+    const dest = (tripData.destination || tripData.state_intelligence?.name || 'Goa').trim();
+    const controller = new AbortController();
+
+    const fetchCoords = async (place, fallback) => {
+      const key = place.toLowerCase();
+      if (GEOCODE_CACHE.has(key)) return GEOCODE_CACHE.get(key);
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(place + ', India')}`,
+        { signal: controller.signal }
+      );
+      if (!res.ok) return fallback;
+      const data = await res.json();
+      const coords = data.length > 0 ? [parseFloat(data[0].lat), parseFloat(data[0].lon)] : fallback;
+      GEOCODE_CACHE.set(key, coords);
+      return coords;
+    };
+
     const getDist = async () => {
       try {
-        const startRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(start + ", India")}`);
-        const startData = await startRes.json();
-        const startCoords = startData.length > 0 ? [parseFloat(startData[0].lat), parseFloat(startData[0].lon)] : [28.6139, 77.2090];
-
-        const destRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(dest + ", India")}`);
-        const destData = await destRes.json();
-        const destCoords = destData.length > 0 ? [parseFloat(destData[0].lat), parseFloat(destData[0].lon)] : [15.2993, 74.1240];
+        const [startCoords, destCoords] = await Promise.all([
+          fetchCoords(start, [28.6139, 77.2090]),
+          fetchCoords(dest, [15.2993, 74.1240])
+        ]);
 
         const dLat = (destCoords[0] - startCoords[0]) * Math.PI / 180;
         const dLon = (destCoords[1] - startCoords[1]) * Math.PI / 180;
-        const a = Math.sin(dLat/2) * Math.sin(dLat/2) + Math.cos(startCoords[0]*Math.PI/180) * Math.cos(destCoords[0]*Math.PI/180) * Math.sin(dLon/2) * Math.sin(dLon/2);
-        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+        const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(startCoords[0] * Math.PI / 180) * Math.cos(destCoords[0] * Math.PI / 180) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
         const straightDist = 6371 * c;
-        const roadDist = Math.max(50, Math.round(straightDist * 1.25)); // min 50km
+        const roadDist = Math.max(50, Math.round(straightDist * 1.25));
         setCalculatedDistance(roadDist);
       } catch (e) {
-        console.error("Distance geocode failed:", e);
-        setCalculatedDistance(680); // baseline fallback
+        if (e.name !== 'AbortError') {
+          console.error("Distance geocode failed:", e);
+          setCalculatedDistance(680);
+        }
       }
     };
     getDist();
+    return () => controller.abort();
   }, [tripData]);
 
   // Floating AI send function
@@ -407,6 +425,8 @@ Join the tour or design yours!`;
 
   // 2. Planning Submit Trigger API Call
   const handlePlanTrip = async (formData) => {
+    if (planningInFlightRef.current) return;
+    planningInFlightRef.current = true;
     setLoading(true);
     const key = localStorage.getItem('GEMINI_API_KEY') || '';
     const customPref = localStorage.getItem('CUSTOM_RAG_PREFERENCE') || '';
@@ -431,12 +451,13 @@ Join the tour or design yours!`;
         data.budget_category = formData.budget_category;
         setTripData(data);
       } else {
-        const err = await res.json();
+        const err = await res.json().catch(() => ({}));
         alert(`Planning failed: ${err.detail || "Server error"}`);
       }
     } catch (err) {
-      alert("Connection timeout. Backend server offline.");
+      alert("Connection timeout. Backend server may be restarting — please try again.");
     } finally {
+      planningInFlightRef.current = false;
       setLoading(false);
     }
   };
@@ -1704,6 +1725,8 @@ Join the tour or design yours!`;
                           <img 
                             src={hotel.photo || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=600&q=80'} 
                             alt={hotel.name || 'Stay'} 
+                            loading="lazy"
+                            decoding="async"
                             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                             className="group-hover:scale-105 transition duration-500" 
                           />
@@ -1795,6 +1818,8 @@ Join the tour or design yours!`;
                         <img 
                           src={rest.photo || 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=600&q=80'} 
                           alt={rest.name || 'Dining'} 
+                          loading="lazy"
+                          decoding="async"
                           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                           className="group-hover:scale-105 transition duration-500" 
                         />

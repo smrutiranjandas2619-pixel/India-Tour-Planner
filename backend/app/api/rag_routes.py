@@ -17,13 +17,24 @@ rag_engine = RAGEngine(
     vector_db_path=VECTOR_DB_PATH
 )
 
-# Seed vector database on startup
+# Seed vector database on startup only if not already built on disk
 try:
     startup_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GROQ_API_KEY") or ""
-    # Always rebuild from seed data on startup to ensure persistence survival
-    rag_engine.initialize_store(api_key=startup_key if startup_key else None, force_rebuild=True)
+    rag_engine.initialize_store(api_key=startup_key if startup_key else None, force_rebuild=False)
 except Exception as e:
     print(f"Failed to seed vector store on startup: {e}")
+
+_SEED_DATA_CACHE = None
+
+def _get_seed_data():
+    """Loads and caches seed_data.json in memory to avoid repeated disk I/O."""
+    global _SEED_DATA_CACHE
+    if _SEED_DATA_CACHE is None:
+        if not os.path.exists(DB_JSON_PATH):
+            raise HTTPException(status_code=500, detail="Database file seed_data.json missing.")
+        with open(DB_JSON_PATH, "r", encoding="utf-8") as f:
+            _SEED_DATA_CACHE = json.load(f)
+    return _SEED_DATA_CACHE
 
 class PlanTripRequest(BaseModel):
     start_location: str = "Delhi"
@@ -59,11 +70,7 @@ async def plan_trip(request: Request, body: PlanTripRequest):
     if not api_key:
         api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GROQ_API_KEY") or ""
         
-    if not os.path.exists(DB_JSON_PATH):
-        raise HTTPException(status_code=500, detail="Database file seed_data.json missing.")
-        
-    with open(DB_JSON_PATH, "r", encoding="utf-8") as f:
-        db_data = json.load(f)
+    db_data = _get_seed_data()
         
     planning_result = calculate_trip_expenses(
         destination=destination,

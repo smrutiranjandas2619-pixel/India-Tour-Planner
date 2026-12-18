@@ -108,6 +108,8 @@ const HotelCard = ({ destination, onViewOnMap, budgetCategory = 'medium', hotels
                   <img 
                     src={hotel.photo} 
                     alt={hotel.name} 
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition duration-500" 
                   />
                   {/* Category Tag */}

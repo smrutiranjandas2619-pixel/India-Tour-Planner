@@ -1,5 +1,6 @@
 import os
 import sqlite3
+import time
 
 # Resolve the absolute path to the SQLite database in the root folder
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -61,21 +62,58 @@ class LibSQLConnectionWrapper:
     def __getattr__(self, name):
         return getattr(self.conn, name)
 
-def get_db_connection():
-    """Returns a thread-safe connection to the SQLite database (local or Turso Cloud)."""
-    if TURSO_URL:
-        import libsql
-        conn = libsql.connect(TURSO_URL, auth_token=TURSO_TOKEN)
-        return LibSQLConnectionWrapper(conn)
-    else:
-        conn = sqlite3.connect(LOCAL_DB_PATH)
-        conn.row_factory = sqlite3.Row
-        return conn
+def get_db_connection(retries=2):
+    """Returns a thread-safe connection to the SQLite database (local or Turso Cloud) with retry recovery."""
+    last_err = None
+    for attempt in range(retries + 1):
+        try:
+            if TURSO_URL:
+                import libsql
+                conn = libsql.connect(TURSO_URL, auth_token=TURSO_TOKEN)
+                return LibSQLConnectionWrapper(conn)
+            else:
+                conn = sqlite3.connect(LOCAL_DB_PATH, timeout=15.0, check_same_thread=False)
+                conn.row_factory = sqlite3.Row
+                conn.execute("PRAGMA journal_mode=WAL;")
+                conn.execute("PRAGMA synchronous=NORMAL;")
+                conn.execute("PRAGMA busy_timeout=5000;")
+                return conn
+        except Exception as err:
+            last_err = err
+            if attempt < retries:
+                time.sleep(0.15 * (attempt + 1))
+    raise last_err
+
+def check_db_health():
+    """Verifies database connectivity with a lightweight query."""
+    conn = None
+    try:
+        conn = get_db_connection(retries=1)
+        cursor = conn.cursor()
+        cursor.execute("SELECT 1")
+        cursor.fetchone()
+        return True, None
+    except Exception as err:
+        return False, str(err)
+    finally:
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:
+                pass
 
 def init_db():
     """Initializes tables if they do not exist (ensuring data continuity)."""
     conn = get_db_connection()
-    cursor = conn.cursor()
+    try:
+        cursor = conn.cursor()
+        _ensure_schema(cursor)
+        conn.commit()
+    finally:
+        conn.close()
+
+def _ensure_schema(cursor):
+    """Creates required tables and runs one-time column migrations if needed."""
     
     # 1. Create Users Table
     cursor.execute("""
@@ -189,6 +227,3 @@ def init_db():
         # 4. Drop the backup table
         cursor.execute("DROP TABLE users_old_backup")
         print("Database migration for phone authentication completed successfully.")
-    
-    conn.commit()
-    conn.close()

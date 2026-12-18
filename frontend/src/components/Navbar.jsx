@@ -89,9 +89,7 @@ const Navbar = () => {
     setTheme(prev => prev === 'dark' ? 'light' : 'dark');
   };
 
-  // Sidebar stats & recommendations dynamic states
-  const [tripsCount, setTripsCount] = useState(0);
-  const [savedTrips, setSavedTrips] = useState([]);
+  // Sidebar wishlist & preference states
   const [wishlist, setWishlist] = useState(() => {
     try {
       const stored = localStorage.getItem(`wishlist_${user?.email || 'guest'}`);
@@ -119,19 +117,6 @@ const Navbar = () => {
       }
     }
   }, [user, isOpen]);
-
-  useEffect(() => {
-    if (!user) return;
-    fetch('/api/trips/list')
-      .then(res => res.json())
-      .then(data => {
-        if (data.success) {
-          setTripsCount(data.trips.length);
-          setSavedTrips(data.trips);
-        }
-      })
-      .catch(err => console.error("Failed to load sidebar analytics:", err));
-  }, [user]);
 
   const toggleWishlist = (destName) => {
     setWishlist(prev => {
@@ -192,7 +177,7 @@ const Navbar = () => {
   const [searchError, setSearchError] = useState('');
 
   const handleSidebarSearch = async () => {
-    if (!customQuery.trim()) return;
+    if (!customQuery.trim() || searching) return;
     setSearching(true);
     setSearchError('');
     setSidebarResponse('');
