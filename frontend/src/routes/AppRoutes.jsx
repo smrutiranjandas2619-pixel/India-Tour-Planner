@@ -32,9 +32,7 @@ const ProtectedRoute = ({ children }) => {
 
 // Guard component to prevent logged-in users from accessing login/signup
 const GuestRoute = ({ children }) => {
-  const { user, loading } = useAuth();
-
-  if (loading) return null;
+  const { user } = useAuth();
 
   if (user) {
     return <Navigate to="/dashboard" replace />;
@@ -43,13 +41,9 @@ const GuestRoute = ({ children }) => {
   return children;
 };
 
-// Public landing page for visitors; redirects signed-in users to their trip dashboard
+// Public landing page renders immediately; redirects signed-in users once session resolves
 const HomeRoute = () => {
-  const { user, loading } = useAuth();
-
-  if (loading) {
-    return <BrandedLoader message="Preparing your workspace..." />;
-  }
+  const { user } = useAuth();
 
   if (user) {
     return <Navigate to="/dashboard" replace />;

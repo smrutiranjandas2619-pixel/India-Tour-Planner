@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://india-tour-planner-1.onrender.com/api/:path*"
+    },
+    {
+      "source": "/((?!api/|assets/|ads\\.txt$|sw\\.js$).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
