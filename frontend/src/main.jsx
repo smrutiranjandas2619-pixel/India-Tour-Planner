@@ -4,7 +4,7 @@ import App from './App.jsx';
 import './index.css';
 
 // Intercept relative API requests when running inside native mobile shell (Capacitor)
-const NATIVE_BACKEND_URL = 'https://india-tour-planner-1.onrender.com';
+const NATIVE_BACKEND_URL = 'https://india-tour-planner.vercel.app';
 const originalFetch = window.fetch;
 window.fetch = async (input, init = {}) => {
   let url = typeof input === 'string' ? input : (input instanceof Request ? input.url : '');

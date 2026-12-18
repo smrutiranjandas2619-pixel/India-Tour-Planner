@@ -3,7 +3,7 @@
   "appName": "India Tour Planner",
   "webDir": "dist",
   "server": {
-    "url": "https://india-tour-planner-1.onrender.com",
+    "url": "https://india-tour-planner.vercel.app",
     "cleartext": true
   }
 }
